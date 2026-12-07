@@ -135,7 +135,7 @@ public final class MaaDef {
 
     public enum Status {
 
-        INVALID(0), PENDING(1000), RUNNING(2000), SUCCEEDED(3000), FAILED(4000);
+        INVALID(0), PENDING(1000), RUNNING(2000), SUCCEEDED(3000), FAILED(4000), CANCELLED(6000);
 
         private final int code;
 
@@ -148,7 +148,7 @@ public final class MaaDef {
         }
 
         public boolean done() {
-            return this == SUCCEEDED || this == FAILED;
+            return this == SUCCEEDED || this == FAILED || this == CANCELLED;
         }
 
         public boolean succeeded() {
@@ -157,6 +157,10 @@ public final class MaaDef {
 
         public boolean failed() {
             return this == FAILED;
+        }
+
+        public boolean cancelled() {
+            return this == CANCELLED;
         }
 
         public boolean pending() {

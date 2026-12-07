@@ -17,10 +17,15 @@ class MaaDefTest {
         assertEquals(MaaDef.Status.RUNNING, MaaDef.Status.of(2000));
         assertEquals(MaaDef.Status.SUCCEEDED, MaaDef.Status.of(3000));
         assertEquals(MaaDef.Status.FAILED, MaaDef.Status.of(4000));
+        assertEquals(MaaDef.Status.CANCELLED, MaaDef.Status.of(6000));
 
         assertTrue(MaaDef.Status.SUCCEEDED.succeeded());
         assertTrue(MaaDef.Status.FAILED.failed());
         assertTrue(MaaDef.Status.FAILED.done());
+        assertTrue(MaaDef.Status.CANCELLED.cancelled());
+        assertTrue(MaaDef.Status.CANCELLED.done());
+        assertFalse(MaaDef.Status.CANCELLED.succeeded());
+        assertFalse(MaaDef.Status.CANCELLED.failed());
         assertFalse(MaaDef.Status.RUNNING.done());
     }
 
@@ -29,6 +34,7 @@ class MaaDefTest {
         assertEquals(MaaDef.NotificationType.STARTING, MaaDef.NotificationType.of("Resource.Loading.Starting"));
         assertEquals(MaaDef.NotificationType.SUCCEEDED, MaaDef.NotificationType.of("Tasker.Task.Succeeded"));
         assertEquals(MaaDef.NotificationType.FAILED, MaaDef.NotificationType.of("Node.Action.Failed"));
+        assertEquals(MaaDef.NotificationType.CANCELLED, MaaDef.NotificationType.of("Tasker.Task.Cancelled"));
         assertEquals(MaaDef.NotificationType.UNKNOWN, MaaDef.NotificationType.of("Node.Action"));
         assertEquals(MaaDef.NotificationType.UNKNOWN, MaaDef.NotificationType.of(null));
     }

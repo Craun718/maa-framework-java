@@ -82,6 +82,46 @@ class EventSinkTest {
         assertEquals("Main", sink.detail.entry());
         assertEquals("u", sink.detail.uuid());
         assertEquals("h", sink.detail.hash());
+        assertNull(sink.detail.reason());
+        assertNull(sink.detail.status());
+    }
+
+    @Test
+    void routesTaskerTaskCancelledStatusAndFallback() {
+        class Sink extends TaskerEventSink {
+
+            TaskerEventSink.TaskerTaskDetail detail;
+            MaaDef.NotificationType type;
+
+            @Override
+            public void onTaskerTask(Tasker tasker, MaaDef.NotificationType notificationType, TaskerEventSink.TaskerTaskDetail detail) {
+                this.type = notificationType;
+                this.detail = detail;
+            }
+        }
+
+        Sink sink = new Sink();
+        sink.onRawNotification(new Pointer(0), "Tasker.Task.Cancelled", MaaJson
+                .parseObject("{\"task_id\":12,\"entry\":\"Main\",\"uuid\":\"u\",\"hash\":\"h\",\"status\":6000,\"reason\":\"cancelled\"}"));
+        assertEquals(MaaDef.NotificationType.CANCELLED, sink.type);
+        assertEquals(12L, sink.detail.taskId());
+        assertEquals("cancelled", sink.detail.reason());
+        assertEquals(Integer.valueOf(6000), sink.detail.status());
+
+        sink.onRawNotification(new Pointer(0), "Tasker.Task.Failed", MaaJson
+                .parseObject("{\"task_id\":13,\"entry\":\"Main\",\"uuid\":\"u\",\"hash\":\"h\",\"status\":6000,\"reason\":\"cancelled\"}"));
+        assertEquals(MaaDef.NotificationType.CANCELLED, sink.type);
+        assertEquals(Integer.valueOf(6000), sink.detail.status());
+
+        sink.onRawNotification(new Pointer(0), "Tasker.Task.Failed",
+                MaaJson.parseObject("{\"task_id\":14,\"entry\":\"Main\",\"uuid\":\"u\",\"hash\":\"h\",\"reason\":\"cancelled\"}"));
+        assertEquals(MaaDef.NotificationType.CANCELLED, sink.type);
+        assertEquals("cancelled", sink.detail.reason());
+        assertNull(sink.detail.status());
+
+        sink.onRawNotification(new Pointer(0), "Tasker.Task.Succeeded",
+                MaaJson.parseObject("{\"task_id\":15,\"entry\":\"Main\",\"uuid\":\"u\",\"hash\":\"h\",\"reason\":\"cancelled\"}"));
+        assertEquals(MaaDef.NotificationType.SUCCEEDED, sink.type);
     }
 
     @Test

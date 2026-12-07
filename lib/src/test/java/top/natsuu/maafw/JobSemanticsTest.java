@@ -54,4 +54,16 @@ class JobSemanticsTest {
         assertSame(job, job.waitFor());
         assertTrue(waited.get(), "waitFor() should block until the task completes");
     }
+
+    @Test
+    void cancelledJobReportsDoneAndCancelled() {
+        Job job = new Job(2L, id -> MaaDef.Status.CANCELLED, id -> {
+        });
+
+        assertEquals(MaaDef.Status.CANCELLED, job.status());
+        assertTrue(job.done());
+        assertTrue(job.cancelled());
+        assertFalse(job.succeeded());
+        assertFalse(job.failed());
+    }
 }
