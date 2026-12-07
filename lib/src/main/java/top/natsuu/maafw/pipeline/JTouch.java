@@ -13,4 +13,6 @@ public final class JTouch implements JActionParam {
     public int pressure;
     @JsonProperty("auto_up")
     public boolean autoUp;
+    @JsonProperty("target_method")
+    public String targetMethod = "Gaussian";
 }

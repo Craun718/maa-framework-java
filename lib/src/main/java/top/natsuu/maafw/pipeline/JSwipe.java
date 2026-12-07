@@ -20,4 +20,8 @@ public final class JSwipe implements JActionParam {
     public boolean onlyHover;
     public long contact;
     public int pressure = 1;
+    @JsonProperty("begin_method")
+    public String beginMethod = "Gaussian";
+    @JsonProperty("end_method")
+    public String endMethod = "Gaussian";
 }

@@ -11,4 +11,6 @@ public final class JClick implements JActionParam {
     public List<Integer> targetOffset = List.of(0, 0, 0, 0);
     public long contact;
     public int pressure = 1;
+    @JsonProperty("target_method")
+    public String targetMethod = "Gaussian";
 }

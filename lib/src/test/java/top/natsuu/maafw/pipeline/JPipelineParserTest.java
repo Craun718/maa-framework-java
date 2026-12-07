@@ -344,6 +344,42 @@ class JPipelineParserTest {
     }
 
     @Test
+    void parsesAndRoundTripsActionPointSamplingMethods() {
+        JClick defaultClick = assertInstanceOf(JClick.class, parseAction(JActionType.CLICK, Map.of()));
+        assertEquals("Gaussian", defaultClick.targetMethod);
+
+        JClick click = assertInstanceOf(JClick.class, parseAction(JActionType.CLICK, Map.of("target_method", "Center")));
+        assertEquals("Center", click.targetMethod);
+        assertEquals("Center", MaaJson.parseObject(MaaJson.write(click)).get("target_method"));
+
+        JLongPress longPress = assertInstanceOf(JLongPress.class,
+                parseAction(JActionType.LONG_PRESS, Map.of("target_method", "UniformInset")));
+        assertEquals("UniformInset", longPress.targetMethod);
+        assertEquals("UniformInset", MaaJson.parseObject(MaaJson.write(longPress)).get("target_method"));
+
+        JSwipe swipe = assertInstanceOf(JSwipe.class,
+                parseAction(JActionType.SWIPE, Map.of("begin_method", "Uniform", "end_method", "Center")));
+        assertEquals("Uniform", swipe.beginMethod);
+        assertEquals("Center", swipe.endMethod);
+        Map<String, Object> swipeJson = MaaJson.parseObject(MaaJson.write(swipe));
+        assertEquals("Uniform", swipeJson.get("begin_method"));
+        assertEquals("Center", swipeJson.get("end_method"));
+
+        JMultiSwipe multiSwipe = assertInstanceOf(JMultiSwipe.class, parseAction(JActionType.MULTI_SWIPE,
+                Map.of("swipes", List.of(Map.of("begin_method", "UniformInset", "end_method", "Uniform")))));
+        assertEquals("UniformInset", multiSwipe.swipes.getFirst().beginMethod);
+        assertEquals("Uniform", multiSwipe.swipes.getFirst().endMethod);
+
+        JTouch touch = assertInstanceOf(JTouch.class, parseAction(JActionType.TOUCH_DOWN, Map.of("target_method", "Uniform")));
+        assertEquals("Uniform", touch.targetMethod);
+        assertEquals("Uniform", MaaJson.parseObject(MaaJson.write(touch)).get("target_method"));
+
+        JScroll scroll = assertInstanceOf(JScroll.class, parseAction(JActionType.SCROLL, Map.of("target_method", "Center")));
+        assertEquals("Center", scroll.targetMethod);
+        assertEquals("Center", MaaJson.parseObject(MaaJson.write(scroll)).get("target_method"));
+    }
+
+    @Test
     void parsesScalarKeysAndLegacyKeyCode() {
         JClickKey clickKey = assertInstanceOf(JClickKey.class, parseAction(JActionType.CLICK_KEY, Map.of("key", 27)));
         assertEquals(List.of(27), clickKey.key);
