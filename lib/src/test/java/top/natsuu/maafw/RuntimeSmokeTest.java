@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -24,12 +25,15 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
+import top.natsuu.maafw.pipeline.JAction;
 import top.natsuu.maafw.pipeline.JActionType;
+import top.natsuu.maafw.pipeline.JBindTarget;
 import top.natsuu.maafw.pipeline.JClick;
 import top.natsuu.maafw.pipeline.JDirectHit;
 import top.natsuu.maafw.pipeline.JOCR;
 import top.natsuu.maafw.pipeline.JRecognition;
 import top.natsuu.maafw.pipeline.JRecognitionType;
+import top.natsuu.maafw.pipeline.JSwipe;
 import top.natsuu.maafw.pipeline.JWaitFreezes;
 
 /**
@@ -58,6 +62,7 @@ class RuntimeSmokeTest {
 
         exerciseGlobalOptions();
         exerciseOcrConditions();
+        exerciseV6ActionFeatures();
         exerciseRuntimeObservation();
         exerciseBuffers();
         exerciseResourceAndTasker();
@@ -99,6 +104,39 @@ class RuntimeSmokeTest {
             ocr.condition = "";
             assertTrue(resource.overridePipeline(Map.of("NumericOCR", Map.of("recognition", JRecognition.ocr(ocr)))));
             assertEquals("", ((JOCR) resource.getNodeObject("NumericOCR").recognition.param).condition);
+        }
+    }
+
+    private static void exerciseV6ActionFeatures() {
+        try (Resource resource = new Resource()) {
+            assertEquals("Gaussian", resource.getDefaultActionParam("Click").get("target_method"));
+            assertEquals("Gaussian", resource.getDefaultActionParam("Swipe").get("begin_method"));
+            assertEquals("Gaussian", resource.getDefaultActionParam("Swipe").get("end_method"));
+            assertEquals(20000, ((Number) resource.getDefaultActionParam("BindTarget").get("bind_timeout")).intValue());
+
+            JClick click = new JClick();
+            click.targetMethod = "Center";
+            JSwipe swipe = new JSwipe();
+            swipe.beginMethod = "Uniform";
+            swipe.endMethod = "UniformInset";
+            JBindTarget bindTarget = new JBindTarget();
+            bindTarget.win32 = Map.of("method", "Window", "window_regex", "MyGame.*");
+            bindTarget.bindTimeout = 5000;
+
+            assertTrue(resource.overridePipeline(Map.of("ClickCenter", Map.of("action", JAction.click(click)), "SwipeMethods",
+                    Map.of("action", JAction.swipe(swipe)), "BindGame", Map.of("action", JAction.bindTarget(bindTarget)))));
+
+            JClick restoredClick = (JClick) resource.getNodeObject("ClickCenter").action.param;
+            assertEquals("Center", restoredClick.targetMethod);
+
+            JSwipe restoredSwipe = (JSwipe) resource.getNodeObject("SwipeMethods").action.param;
+            assertEquals("Uniform", restoredSwipe.beginMethod);
+            assertEquals("UniformInset", restoredSwipe.endMethod);
+
+            JBindTarget restoredBind = (JBindTarget) resource.getNodeObject("BindGame").action.param;
+            assertEquals("Window", restoredBind.win32.get("method"));
+            assertEquals("MyGame.*", restoredBind.win32.get("window_regex"));
+            assertEquals(5000L, restoredBind.bindTimeout);
         }
     }
 
@@ -653,6 +691,9 @@ class RuntimeSmokeTest {
             assertTrue(controller.setScreenshotTargetShortSide(720));
             assertTrue(controller.setScreenshotResizeMethod(1));
         }
+
+        assertThrows(IllegalStateException.class,
+                () -> CustomController.fromLibrary("/nonexistent/path/libMissingCustomController.so", Map.of()));
     }
 
     private static void exerciseBlankController() {
@@ -998,6 +1039,19 @@ class RuntimeSmokeTest {
             assertTrue(resource.postPipeline(pipeline).waitFor().succeeded());
             assertTrue(tasker.bind(resource, controller));
 
+            AtomicReference<MaaDef.NotificationType> terminalType = new AtomicReference<>();
+            AtomicReference<TaskerEventSink.TaskerTaskDetail> terminalDetail = new AtomicReference<>();
+            tasker.addSink(new TaskerEventSink() {
+
+                @Override
+                public void onTaskerTask(Tasker t, MaaDef.NotificationType notificationType, TaskerTaskDetail detail) {
+                    if ("StopEntry".equals(detail.entry()) && notificationType != MaaDef.NotificationType.STARTING) {
+                        terminalType.set(notificationType);
+                        terminalDetail.set(detail);
+                    }
+                }
+            });
+
             TaskJob task = tasker.postTask("StopEntry");
             assertTrue(stopActionStarted.await(5, TimeUnit.SECONDS), "Stop action should start");
             assertTrue(tasker.running(), "Task should start before the stop request");
@@ -1005,6 +1059,12 @@ class RuntimeSmokeTest {
             assertTrue(tasker.stopping(), "postStop should put the tasker in stopping state");
             stopActionReleased.countDown();
             assertTrue(stop.waitFor().succeeded(), "Stop job should succeed");
+            assertTrue(task.waitFor().cancelled(), "Stopped task should complete with Cancelled status");
+            assertEquals(MaaDef.Status.CANCELLED, task.status());
+            assertEquals(MaaDef.NotificationType.CANCELLED, terminalType.get());
+            assertNotNull(terminalDetail.get());
+            assertEquals(Integer.valueOf(MaaDef.Status.CANCELLED.code()), terminalDetail.get().status());
+            assertEquals("cancelled", terminalDetail.get().reason());
             assertFalse(tasker.running(), "Tasker should not be running after stop");
             assertFalse(tasker.stopping(), "Tasker should not be stopping after stop");
         }
