@@ -47,6 +47,12 @@ class ControllerOverloadTest {
         assertThrows(NullPointerException.class, () -> CustomController.fromLibrary((String) null));
         assertThrows(NullPointerException.class, () -> CustomController.fromLibrary((Path) null));
         assertThrows(IllegalArgumentException.class, () -> CustomController.fromLibrary("bad\0path"));
+        assertThrows(IllegalStateException.class, () -> CustomController.wrapLibraryHandle(null, "missing.so"));
+        assertThrows(IllegalStateException.class, () -> CustomController.wrapLibraryHandle(new Pointer(0L), "missing.so"));
+
+        Pointer handle = new Pointer(1L);
+        Controller wrapped = CustomController.wrapLibraryHandle(handle, "valid.so");
+        assertEquals(handle, wrapped.handle());
     }
 
     private static void assertConstructor(Class<?> type, Class<?>... parameterTypes) throws NoSuchMethodException {

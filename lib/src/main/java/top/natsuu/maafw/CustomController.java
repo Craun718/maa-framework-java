@@ -42,7 +42,11 @@ public abstract class CustomController extends Controller {
         }
         String normalizedConfig = configJson == null ? "{}" : configJson;
         Pointer created = MaaLibrary.framework().MaaCustomControllerCreateFromLibrary(libraryPath, normalizedConfig);
-        if (created == null || Pointer.NULL.equals(created)) {
+        return wrapLibraryHandle(created, libraryPath);
+    }
+
+    static Controller wrapLibraryHandle(Pointer created, String libraryPath) {
+        if (created == null || Pointer.nativeValue(created) == 0L) {
             throw new IllegalStateException("Failed to create custom controller from library: " + libraryPath);
         }
         return new Controller(created, true);
