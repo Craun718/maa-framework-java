@@ -333,6 +333,7 @@ class JPipelineParserTest {
         assertInstanceOf(JKey.class, parseAction(JActionType.KEY_DOWN, Map.of("key", 1)));
         assertInstanceOf(JKey.class, parseAction(JActionType.KEY_UP, Map.of("key", 1)));
         assertInstanceOf(JInputText.class, parseAction(JActionType.INPUT_TEXT, Map.of("input_text", "hello")));
+        assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of()));
         assertInstanceOf(JStartApp.class, parseAction(JActionType.START_APP, Map.of("package", "app")));
         assertInstanceOf(JStopApp.class, parseAction(JActionType.STOP_APP, Map.of("package", "app")));
         assertInstanceOf(JStopTask.class, parseAction(JActionType.STOP_TASK, Map.of()));
@@ -377,6 +378,25 @@ class JPipelineParserTest {
         JScroll scroll = assertInstanceOf(JScroll.class, parseAction(JActionType.SCROLL, Map.of("target_method", "Center")));
         assertEquals("Center", scroll.targetMethod);
         assertEquals("Center", MaaJson.parseObject(MaaJson.write(scroll)).get("target_method"));
+    }
+
+    @Test
+    void parsesAndRoundTripsBindTargetAction() {
+        JBindTarget defaultBind = assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of()));
+        assertEquals(Map.of(), defaultBind.win32);
+        assertEquals(20000L, defaultBind.bindTimeout);
+
+        JBindTarget bind = assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of("win32",
+                Map.of("method", "Window", "class_regex", "UnityWndClass", "window_regex", "Game.*"), "bind_timeout", 5000)));
+        assertEquals(Map.of("method", "Window", "class_regex", "UnityWndClass", "window_regex", "Game.*"), bind.win32);
+        assertEquals(5000L, bind.bindTimeout);
+
+        JAction action = JAction.bindTarget(bind);
+        Map<String, Object> json = MaaJson.parseObject(MaaJson.write(action));
+        assertEquals("BindTarget", json.get("type"));
+        Map<String, Object> paramJson = map(json.get("param"));
+        assertEquals(5000, ((Number) paramJson.get("bind_timeout")).intValue());
+        assertEquals("Window", map(paramJson.get("win32")).get("method"));
     }
 
     @Test

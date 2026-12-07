@@ -284,6 +284,12 @@ public final class JPipelineParser {
                 param.inputText = requiredString(values.get("input_text"));
                 yield param;
             }
+            case BIND_TARGET -> {
+                JBindTarget param = new JBindTarget();
+                param.win32 = stringMap(values.get("win32"), param.win32);
+                param.bindTimeout = longValue(values.get("bind_timeout"), param.bindTimeout);
+                yield param;
+            }
             case START_APP -> {
                 JStartApp param = new JStartApp();
                 param.packageName = requiredString(values.get("package"));
@@ -810,5 +816,19 @@ public final class JPipelineParser {
     private static Map<String, Object> objectMap(Object value) {
         Map<String, Object> result = map(value);
         return result == null ? Map.of() : Map.copyOf(result);
+    }
+
+    private static Map<String, String> stringMap(Object value, Map<String, String> defaultValue) {
+        Map<String, Object> values = map(value);
+        if (values == null) {
+            return defaultValue;
+        }
+        Map<String, String> result = new LinkedHashMap<>();
+        values.forEach((key, item) -> {
+            if (item != null) {
+                result.put(key, item.toString());
+            }
+        });
+        return Map.copyOf(result);
     }
 }

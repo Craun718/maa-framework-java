@@ -104,6 +104,25 @@ class DataModelTest {
     }
 
     @Test
+    void actionResultParsesBindTargetTypedResult() {
+        ActionResult result = new ActionResult(JActionType.BIND_TARGET, MaaJson.parseObject("""
+                {
+                  "win32": {
+                    "method": "Window",
+                    "class_regex": "UnityWndClass",
+                    "window_regex": "MyGame.*"
+                  },
+                  "bind_timeout": 15000
+                }
+                """));
+
+        ActionResult.BindTargetActionResult typed = result.asBindTarget().orElseThrow();
+        assertEquals(Map.of("method", "Window", "class_regex", "UnityWndClass", "window_regex", "MyGame.*"), typed.win32());
+        assertEquals(Integer.valueOf(15000), typed.bindTimeout());
+        assertEquals(typed, result.value());
+    }
+
+    @Test
     void actionResultParsesSwipesAndSingularDuration() {
         ActionResult swipe = new ActionResult(MaaJson.parseObject("""
                 {

@@ -15,6 +15,8 @@ class ControllerOverloadTest {
     @Test
     @SuppressWarnings("deprecation")
     void controllerConstructorsMatchPythonDefaultArguments() throws Exception {
+        assertConstructor(Win32Controller.class);
+        assertConstructor(Win32Controller.class, long.class, long.class, long.class);
         assertConstructor(Win32Controller.class, long.class, long.class, long.class, long.class);
         assertConstructor(Win32Controller.class, Pointer.class);
         assertConstructor(WlRootsController.class, String.class);

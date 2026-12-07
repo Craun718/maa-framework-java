@@ -60,6 +60,10 @@ public final class ActionResult {
         return typed(JActionType.INPUT_TEXT, () -> new InputTextActionResult(text()));
     }
 
+    public Optional<BindTargetActionResult> asBindTarget() {
+        return typed(JActionType.BIND_TARGET, () -> new BindTargetActionResult(win32(), bindTimeout()));
+    }
+
     public Optional<AppActionResult> asApp() {
         if (type != JActionType.START_APP && type != JActionType.STOP_APP) {
             return Optional.empty();
@@ -99,6 +103,7 @@ public final class ActionResult {
             case CLICK_KEY, KEY_DOWN, KEY_UP -> asClickKey().orElse(null);
             case LONG_PRESS_KEY -> asLongPressKey().orElse(null);
             case INPUT_TEXT -> asInputText().orElse(null);
+            case BIND_TARGET -> asBindTarget().orElse(null);
             case START_APP, STOP_APP -> asApp().orElse(null);
             case SCROLL -> asScroll().orElse(null);
             case TOUCH_DOWN, TOUCH_MOVE, TOUCH_UP -> asTouch().orElse(null);
@@ -139,6 +144,24 @@ public final class ActionResult {
 
     public String text() {
         return MaaResultParsers.string(raw.get("text"));
+    }
+
+    public Map<String, String> win32() {
+        Map<String, Object> map = MaaResultParsers.objectMap(raw.get("win32"));
+        if (map == null) {
+            return Map.of();
+        }
+        Map<String, String> result = new java.util.LinkedHashMap<>();
+        map.forEach((key, value) -> {
+            if (value != null) {
+                result.put(key, value.toString());
+            }
+        });
+        return java.util.Collections.unmodifiableMap(result);
+    }
+
+    public Integer bindTimeout() {
+        return MaaResultParsers.integer(raw.get("bind_timeout"));
     }
 
     public String packageName() {
@@ -245,6 +268,9 @@ public final class ActionResult {
     }
 
     public record InputTextActionResult(String text) {
+    }
+
+    public record BindTargetActionResult(Map<String, String> win32, Integer bindTimeout) {
     }
 
     public record AppActionResult(String packageName) {

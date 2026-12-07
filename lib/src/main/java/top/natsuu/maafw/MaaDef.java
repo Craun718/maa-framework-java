@@ -287,9 +287,9 @@ public final class MaaDef {
     public enum Action {
 
         DO_NOTHING("DoNothing"), CLICK("Click"), LONG_PRESS("LongPress"), SWIPE("Swipe"), MULTI_SWIPE("MultiSwipe"), CLICK_KEY(
-                "ClickKey"), LONG_PRESS_KEY("LongPressKey"), INPUT_TEXT(
-                        "InputText"), START_APP("StartApp"), STOP_APP("StopApp"), SCROLL("Scroll"), TOUCH_DOWN("TouchDown"), TOUCH_MOVE(
-                                "TouchMove"), TOUCH_UP("TouchUp"), KEY_DOWN("KeyDown"), KEY_UP("KeyUp"), STOP_TASK(
+                "ClickKey"), LONG_PRESS_KEY("LongPressKey"), INPUT_TEXT("InputText"), BIND_TARGET("BindTarget"), START_APP(
+                        "StartApp"), STOP_APP("StopApp"), SCROLL("Scroll"), TOUCH_DOWN("TouchDown"), TOUCH_MOVE("TouchMove"), TOUCH_UP(
+                                "TouchUp"), KEY_DOWN("KeyDown"), KEY_UP("KeyUp"), STOP_TASK(
                                         "StopTask"), COMMAND("Command"), SHELL("Shell"), SCREENCAP("Screencap"), CUSTOM("Custom");
 
         private final String nativeName;
