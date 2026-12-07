@@ -1,6 +1,8 @@
 package top.natsuu.maafw;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.sun.jna.Pointer;
 import java.lang.reflect.Constructor;
@@ -29,6 +31,20 @@ class ControllerOverloadTest {
     @Test
     void v513ControllerOptionIsExposed() throws Exception {
         assertNotNull(Controller.class.getMethod("setScreenshotTargetExpand", int.class, int.class));
+    }
+
+    @Test
+    void customControllerV2AbiAndLibraryFactoryOverloadsAreExposed() throws Exception {
+        assertEquals(1, MaaCallbacks.CustomControllerCallbacks.ABI_VERSION);
+        assertNotNull(CustomController.class.getMethod("fromLibrary", Path.class));
+        assertNotNull(CustomController.class.getMethod("fromLibrary", Path.class, Map.class));
+        assertNotNull(CustomController.class.getMethod("fromLibrary", String.class));
+        assertNotNull(CustomController.class.getMethod("fromLibrary", String.class, Map.class));
+        assertNotNull(CustomController.class.getMethod("fromLibrary", String.class, String.class));
+
+        assertThrows(NullPointerException.class, () -> CustomController.fromLibrary((String) null));
+        assertThrows(NullPointerException.class, () -> CustomController.fromLibrary((Path) null));
+        assertThrows(IllegalArgumentException.class, () -> CustomController.fromLibrary("bad\0path"));
     }
 
     private static void assertConstructor(Class<?> type, Class<?>... parameterTypes) throws NoSuchMethodException {

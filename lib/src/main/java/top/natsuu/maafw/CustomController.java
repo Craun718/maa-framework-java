@@ -3,13 +3,50 @@ package top.natsuu.maafw;
 import com.sun.jna.Memory;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 
 /** Abstract custom controller that forwards Java callbacks to MaaFramework. */
 public abstract class CustomController extends Controller {
 
     private final MaaCallbacks.CustomControllerCallbacks callbacks;
     private final Memory transArg = new Memory(Native.POINTER_SIZE);
+
+    /** Creates a controller backed by a native dynamic library exporting the MaaFramework controller factory. */
+    public static Controller fromLibrary(Path libraryPath) {
+        return fromLibrary(libraryPath, Map.of());
+    }
+
+    /** Creates a controller backed by a native dynamic library with the given JSON config map. */
+    public static Controller fromLibrary(Path libraryPath, Map<String, Object> config) {
+        Objects.requireNonNull(libraryPath, "libraryPath");
+        return fromLibrary(libraryPath.toString(), config);
+    }
+
+    /** Creates a controller backed by a native dynamic library. */
+    public static Controller fromLibrary(String libraryPath) {
+        return fromLibrary(libraryPath, (String) null);
+    }
+
+    /** Creates a controller backed by a native dynamic library with the given JSON config map. */
+    public static Controller fromLibrary(String libraryPath, Map<String, Object> config) {
+        return fromLibrary(libraryPath, config == null ? "{}" : MaaJson.write(config));
+    }
+
+    /** Creates a controller backed by a native dynamic library with a raw JSON object string. */
+    public static Controller fromLibrary(String libraryPath, String configJson) {
+        Objects.requireNonNull(libraryPath, "libraryPath");
+        if (libraryPath.indexOf('\0') >= 0) {
+            throw new IllegalArgumentException("libraryPath contains a NUL character");
+        }
+        String normalizedConfig = configJson == null ? "{}" : configJson;
+        Pointer created = MaaLibrary.framework().MaaCustomControllerCreateFromLibrary(libraryPath, normalizedConfig);
+        if (created == null || Pointer.NULL.equals(created)) {
+            throw new IllegalStateException("Failed to create custom controller from library: " + libraryPath);
+        }
+        return new Controller(created, true);
+    }
 
     protected CustomController() {
         super();
@@ -37,7 +74,8 @@ public abstract class CustomController extends Controller {
         callbacks.getInfo = this::getInfoCallback;
         callbacks.write();
 
-        setHandle(MaaLibrary.framework().MaaCustomControllerCreate(callbacks, transArg));
+        setHandle(MaaLibrary.framework().MaaCustomControllerCreateV2(callbacks, transArg,
+                MaaCallbacks.CustomControllerCallbacks.ABI_VERSION, callbacks.size()));
     }
 
     public abstract boolean connect();
