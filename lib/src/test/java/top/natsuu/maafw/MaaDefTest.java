@@ -122,6 +122,7 @@ class MaaDefTest {
         assertEquals(1L, MaaDef.LINUX_SCREENCAP_WLR);
         assertEquals(1L << 1, MaaDef.LINUX_SCREENCAP_EXT_IMAGE);
         assertEquals(1L << 2, MaaDef.LINUX_SCREENCAP_PIPE_WIRE);
+        assertEquals(1L << 3, MaaDef.LINUX_SCREENCAP_WESTON);
         assertEquals(0L, MaaDef.LINUX_INPUT_NONE);
         assertEquals(1L, MaaDef.LINUX_INPUT_WLR);
         assertEquals(1L << 1, MaaDef.LINUX_INPUT_UINPUT);

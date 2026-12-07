@@ -71,6 +71,7 @@ public final class MaaDef {
     public static final long LINUX_SCREENCAP_WLR = 1L;
     public static final long LINUX_SCREENCAP_EXT_IMAGE = 1L << 1;
     public static final long LINUX_SCREENCAP_PIPE_WIRE = 1L << 2;
+    public static final long LINUX_SCREENCAP_WESTON = 1L << 3;
     public static final long LINUX_INPUT_NONE = 0L;
     public static final long LINUX_INPUT_WLR = 1L;
     public static final long LINUX_INPUT_UINPUT = 1L << 1;
