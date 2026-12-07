@@ -9,7 +9,45 @@ English [README.en.md](README.en.md)。
 - Java 21
 - 包含当前平台原生库的 MaaFramework release 目录
 
-绑定通过 Gradle 使用 JNA 和 Jackson。当前仓库以 `:lib` 项目形式提供绑定，Gradle 应用可以这样依赖：
+## 安装 / 引入依赖
+
+绑定已发布至 Maven Central，版本号与对应的 MaaFramework release 一致（不带 `v` 前缀，例如 `6.0.0`），并会传递引入 JNA 和 Jackson。
+
+### Gradle (Kotlin DSL)
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("top.natsuu:maa-framework-java:<version>")
+}
+```
+
+### Gradle (Groovy DSL)
+
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'top.natsuu:maa-framework-java:<version>'
+}
+```
+
+### Maven
+
+```xml
+<dependency>
+    <groupId>top.natsuu</groupId>
+    <artifactId>maa-framework-java</artifactId>
+    <version>${maa.framework.version}</version>
+</dependency>
+```
+
+在本仓库内开发时，也可以直接依赖 `:lib` 子项目：
 
 ```kotlin
 dependencies {

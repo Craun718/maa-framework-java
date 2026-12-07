@@ -8,8 +8,45 @@ the official release native libraries and does not bundle platform binaries.
 - Java 21
 - A MaaFramework release directory containing the native libraries for the current platform
 
-The binding uses JNA and Jackson through Gradle. This repository currently exposes the binding as
-the `:lib` project, so a Gradle app can depend on it with:
+## Installation
+
+The binding is published to Maven Central. Its version matches the corresponding MaaFramework release (without the `v` prefix, e.g. `6.0.0`), and it transitively brings in JNA and Jackson.
+
+### Gradle (Kotlin DSL)
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("top.natsuu:maa-framework-java:<version>")
+}
+```
+
+### Gradle (Groovy DSL)
+
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'top.natsuu:maa-framework-java:<version>'
+}
+```
+
+### Maven
+
+```xml
+<dependency>
+    <groupId>top.natsuu</groupId>
+    <artifactId>maa-framework-java</artifactId>
+    <version>${maa.framework.version}</version>
+</dependency>
+```
+
+When developing inside this repository, you can also depend on the local `:lib` subproject:
 
 ```kotlin
 dependencies {
