@@ -333,6 +333,7 @@ class JPipelineParserTest {
         assertInstanceOf(JKey.class, parseAction(JActionType.KEY_DOWN, Map.of("key", 1)));
         assertInstanceOf(JKey.class, parseAction(JActionType.KEY_UP, Map.of("key", 1)));
         assertInstanceOf(JInputText.class, parseAction(JActionType.INPUT_TEXT, Map.of("input_text", "hello")));
+        assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of()));
         assertInstanceOf(JStartApp.class, parseAction(JActionType.START_APP, Map.of("package", "app")));
         assertInstanceOf(JStopApp.class, parseAction(JActionType.STOP_APP, Map.of("package", "app")));
         assertInstanceOf(JStopTask.class, parseAction(JActionType.STOP_TASK, Map.of()));
@@ -341,6 +342,61 @@ class JPipelineParserTest {
         assertInstanceOf(JShell.class, parseAction(JActionType.SHELL, Map.of("cmd", "echo hi")));
         assertInstanceOf(JScreencap.class, parseAction(JActionType.SCREENCAP, Map.of()));
         assertInstanceOf(JCustomAction.class, parseAction(JActionType.CUSTOM, Map.of("custom_action", "action")));
+    }
+
+    @Test
+    void parsesAndRoundTripsActionPointSamplingMethods() {
+        JClick defaultClick = assertInstanceOf(JClick.class, parseAction(JActionType.CLICK, Map.of()));
+        assertEquals("Gaussian", defaultClick.targetMethod);
+
+        JClick click = assertInstanceOf(JClick.class, parseAction(JActionType.CLICK, Map.of("target_method", "Center")));
+        assertEquals("Center", click.targetMethod);
+        assertEquals("Center", MaaJson.parseObject(MaaJson.write(click)).get("target_method"));
+
+        JLongPress longPress = assertInstanceOf(JLongPress.class,
+                parseAction(JActionType.LONG_PRESS, Map.of("target_method", "UniformInset")));
+        assertEquals("UniformInset", longPress.targetMethod);
+        assertEquals("UniformInset", MaaJson.parseObject(MaaJson.write(longPress)).get("target_method"));
+
+        JSwipe swipe = assertInstanceOf(JSwipe.class,
+                parseAction(JActionType.SWIPE, Map.of("begin_method", "Uniform", "end_method", "Center")));
+        assertEquals("Uniform", swipe.beginMethod);
+        assertEquals("Center", swipe.endMethod);
+        Map<String, Object> swipeJson = MaaJson.parseObject(MaaJson.write(swipe));
+        assertEquals("Uniform", swipeJson.get("begin_method"));
+        assertEquals("Center", swipeJson.get("end_method"));
+
+        JMultiSwipe multiSwipe = assertInstanceOf(JMultiSwipe.class, parseAction(JActionType.MULTI_SWIPE,
+                Map.of("swipes", List.of(Map.of("begin_method", "UniformInset", "end_method", "Uniform")))));
+        assertEquals("UniformInset", multiSwipe.swipes.getFirst().beginMethod);
+        assertEquals("Uniform", multiSwipe.swipes.getFirst().endMethod);
+
+        JTouch touch = assertInstanceOf(JTouch.class, parseAction(JActionType.TOUCH_DOWN, Map.of("target_method", "Uniform")));
+        assertEquals("Uniform", touch.targetMethod);
+        assertEquals("Uniform", MaaJson.parseObject(MaaJson.write(touch)).get("target_method"));
+
+        JScroll scroll = assertInstanceOf(JScroll.class, parseAction(JActionType.SCROLL, Map.of("target_method", "Center")));
+        assertEquals("Center", scroll.targetMethod);
+        assertEquals("Center", MaaJson.parseObject(MaaJson.write(scroll)).get("target_method"));
+    }
+
+    @Test
+    void parsesAndRoundTripsBindTargetAction() {
+        JBindTarget defaultBind = assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of()));
+        assertEquals(Map.of(), defaultBind.win32);
+        assertEquals(20000L, defaultBind.bindTimeout);
+
+        JBindTarget bind = assertInstanceOf(JBindTarget.class, parseAction(JActionType.BIND_TARGET, Map.of("win32",
+                Map.of("method", "Window", "class_regex", "UnityWndClass", "window_regex", "Game.*"), "bind_timeout", 5000)));
+        assertEquals(Map.of("method", "Window", "class_regex", "UnityWndClass", "window_regex", "Game.*"), bind.win32);
+        assertEquals(5000L, bind.bindTimeout);
+
+        JAction action = JAction.bindTarget(bind);
+        Map<String, Object> json = MaaJson.parseObject(MaaJson.write(action));
+        assertEquals("BindTarget", json.get("type"));
+        Map<String, Object> paramJson = map(json.get("param"));
+        assertEquals(5000, ((Number) paramJson.get("bind_timeout")).intValue());
+        assertEquals("Window", map(paramJson.get("win32")).get("method"));
     }
 
     @Test

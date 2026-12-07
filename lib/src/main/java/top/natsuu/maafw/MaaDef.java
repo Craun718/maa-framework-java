@@ -71,6 +71,7 @@ public final class MaaDef {
     public static final long LINUX_SCREENCAP_WLR = 1L;
     public static final long LINUX_SCREENCAP_EXT_IMAGE = 1L << 1;
     public static final long LINUX_SCREENCAP_PIPE_WIRE = 1L << 2;
+    public static final long LINUX_SCREENCAP_WESTON = 1L << 3;
     public static final long LINUX_INPUT_NONE = 0L;
     public static final long LINUX_INPUT_WLR = 1L;
     public static final long LINUX_INPUT_UINPUT = 1L << 1;
@@ -135,7 +136,7 @@ public final class MaaDef {
 
     public enum Status {
 
-        INVALID(0), PENDING(1000), RUNNING(2000), SUCCEEDED(3000), FAILED(4000);
+        INVALID(0), PENDING(1000), RUNNING(2000), SUCCEEDED(3000), FAILED(4000), CANCELLED(6000);
 
         private final int code;
 
@@ -148,7 +149,7 @@ public final class MaaDef {
         }
 
         public boolean done() {
-            return this == SUCCEEDED || this == FAILED;
+            return this == SUCCEEDED || this == FAILED || this == CANCELLED;
         }
 
         public boolean succeeded() {
@@ -157,6 +158,10 @@ public final class MaaDef {
 
         public boolean failed() {
             return this == FAILED;
+        }
+
+        public boolean cancelled() {
+            return this == CANCELLED;
         }
 
         public boolean pending() {
@@ -283,9 +288,9 @@ public final class MaaDef {
     public enum Action {
 
         DO_NOTHING("DoNothing"), CLICK("Click"), LONG_PRESS("LongPress"), SWIPE("Swipe"), MULTI_SWIPE("MultiSwipe"), CLICK_KEY(
-                "ClickKey"), LONG_PRESS_KEY("LongPressKey"), INPUT_TEXT(
-                        "InputText"), START_APP("StartApp"), STOP_APP("StopApp"), SCROLL("Scroll"), TOUCH_DOWN("TouchDown"), TOUCH_MOVE(
-                                "TouchMove"), TOUCH_UP("TouchUp"), KEY_DOWN("KeyDown"), KEY_UP("KeyUp"), STOP_TASK(
+                "ClickKey"), LONG_PRESS_KEY("LongPressKey"), INPUT_TEXT("InputText"), BIND_TARGET("BindTarget"), START_APP(
+                        "StartApp"), STOP_APP("StopApp"), SCROLL("Scroll"), TOUCH_DOWN("TouchDown"), TOUCH_MOVE("TouchMove"), TOUCH_UP(
+                                "TouchUp"), KEY_DOWN("KeyDown"), KEY_UP("KeyUp"), STOP_TASK(
                                         "StopTask"), COMMAND("Command"), SHELL("Shell"), SCREENCAP("Screencap"), CUSTOM("Custom");
 
         private final String nativeName;

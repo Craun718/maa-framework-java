@@ -111,6 +111,8 @@ public final class MaaCallbacks {
     /** MaaCustomControllerCallbacks with exactly the field order from the C header. */
     public static class CustomControllerCallbacks extends Structure {
 
+        public static final int ABI_VERSION = 1;
+
         public BoolCallback connect;
         public BoolCallback connected;
         public RequestUuidCallback requestUuid;

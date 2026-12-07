@@ -12,4 +12,6 @@ public final class JLongPress implements JActionParam {
     public long duration = 1000;
     public long contact;
     public int pressure = 1;
+    @JsonProperty("target_method")
+    public String targetMethod = "Gaussian";
 }

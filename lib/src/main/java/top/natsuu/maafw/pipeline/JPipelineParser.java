@@ -228,6 +228,7 @@ public final class JPipelineParser {
                 param.targetOffset = rect(values.get("target_offset"), param.targetOffset);
                 param.contact = longValue(values.get("contact"), param.contact);
                 param.pressure = integer(values.get("pressure"), param.pressure);
+                param.targetMethod = string(values.get("target_method"), param.targetMethod);
                 yield param;
             }
             case LONG_PRESS -> {
@@ -237,22 +238,10 @@ public final class JPipelineParser {
                 param.duration = longValue(values.get("duration"), param.duration);
                 param.contact = longValue(values.get("contact"), param.contact);
                 param.pressure = integer(values.get("pressure"), param.pressure);
+                param.targetMethod = string(values.get("target_method"), param.targetMethod);
                 yield param;
             }
-            case SWIPE -> {
-                JSwipe param = new JSwipe();
-                param.starting = longValue(values.get("starting"), param.starting);
-                param.begin = target(values.get("begin"), param.begin);
-                param.beginOffset = rect(values.get("begin_offset"), param.beginOffset);
-                param.end = objectList(values.get("end"), param.end);
-                param.endOffset = intListList(values.get("end_offset"), param.endOffset);
-                param.endHold = longList(values.get("end_hold"), param.endHold);
-                param.duration = longList(values.get("duration"), param.duration);
-                param.onlyHover = booleanValue(values.get("only_hover"), param.onlyHover);
-                param.contact = longValue(values.get("contact"), param.contact);
-                param.pressure = integer(values.get("pressure"), param.pressure);
-                yield param;
-            }
+            case SWIPE -> parseSwipe(values);
             case MULTI_SWIPE -> {
                 JMultiSwipe param = new JMultiSwipe();
                 param.swipes = requiredSwipeList(values.get("swipes"));
@@ -265,6 +254,7 @@ public final class JPipelineParser {
                 param.targetOffset = rect(values.get("target_offset"), param.targetOffset);
                 param.pressure = integer(values.get("pressure"), param.pressure);
                 param.autoUp = booleanValue(values.get("auto_up"), param.autoUp);
+                param.targetMethod = string(values.get("target_method"), param.targetMethod);
                 yield param;
             }
             case TOUCH_UP -> {
@@ -294,6 +284,12 @@ public final class JPipelineParser {
                 param.inputText = requiredString(values.get("input_text"));
                 yield param;
             }
+            case BIND_TARGET -> {
+                JBindTarget param = new JBindTarget();
+                param.win32 = stringMap(values.get("win32"), param.win32);
+                param.bindTimeout = longValue(values.get("bind_timeout"), param.bindTimeout);
+                yield param;
+            }
             case START_APP -> {
                 JStartApp param = new JStartApp();
                 param.packageName = requiredString(values.get("package"));
@@ -311,6 +307,7 @@ public final class JPipelineParser {
                 param.targetOffset = rect(values.get("target_offset"), param.targetOffset);
                 param.dx = integer(values.get("dx"), param.dx);
                 param.dy = integer(values.get("dy"), param.dy);
+                param.targetMethod = string(values.get("target_method"), param.targetMethod);
                 yield param;
             }
             case COMMAND -> {
@@ -758,6 +755,23 @@ public final class JPipelineParser {
         return inline;
     }
 
+    private static JSwipe parseSwipe(Map<String, Object> values) {
+        JSwipe swipe = new JSwipe();
+        swipe.starting = longValue(values.get("starting"), swipe.starting);
+        swipe.begin = target(values.get("begin"), swipe.begin);
+        swipe.beginOffset = rect(values.get("begin_offset"), swipe.beginOffset);
+        swipe.end = objectList(values.get("end"), swipe.end);
+        swipe.endOffset = intListList(values.get("end_offset"), swipe.endOffset);
+        swipe.endHold = longList(values.get("end_hold"), swipe.endHold);
+        swipe.duration = longList(values.get("duration"), swipe.duration);
+        swipe.onlyHover = booleanValue(values.get("only_hover"), swipe.onlyHover);
+        swipe.contact = longValue(values.get("contact"), swipe.contact);
+        swipe.pressure = integer(values.get("pressure"), swipe.pressure);
+        swipe.beginMethod = string(values.get("begin_method"), swipe.beginMethod);
+        swipe.endMethod = string(values.get("end_method"), swipe.endMethod);
+        return swipe;
+    }
+
     private static List<JSwipe> requiredSwipeList(Object value) {
         List<Object> items = list(value);
         if (items == null) {
@@ -769,18 +783,7 @@ public final class JPipelineParser {
             if (values == null) {
                 throw new IllegalArgumentException("Swipe entry must be an object");
             }
-            JSwipe swipe = new JSwipe();
-            swipe.starting = longValue(values.get("starting"), swipe.starting);
-            swipe.begin = target(values.get("begin"), swipe.begin);
-            swipe.beginOffset = rect(values.get("begin_offset"), swipe.beginOffset);
-            swipe.end = objectList(values.get("end"), swipe.end);
-            swipe.endOffset = intListList(values.get("end_offset"), swipe.endOffset);
-            swipe.endHold = longList(values.get("end_hold"), swipe.endHold);
-            swipe.duration = longList(values.get("duration"), swipe.duration);
-            swipe.onlyHover = booleanValue(values.get("only_hover"), swipe.onlyHover);
-            swipe.contact = longValue(values.get("contact"), swipe.contact);
-            swipe.pressure = integer(values.get("pressure"), swipe.pressure);
-            result.add(swipe);
+            result.add(parseSwipe(values));
         }
         return List.copyOf(result);
     }
@@ -813,5 +816,19 @@ public final class JPipelineParser {
     private static Map<String, Object> objectMap(Object value) {
         Map<String, Object> result = map(value);
         return result == null ? Map.of() : Map.copyOf(result);
+    }
+
+    private static Map<String, String> stringMap(Object value, Map<String, String> defaultValue) {
+        Map<String, Object> values = map(value);
+        if (values == null) {
+            return defaultValue;
+        }
+        Map<String, String> result = new LinkedHashMap<>();
+        values.forEach((key, item) -> {
+            if (item != null) {
+                result.put(key, item.toString());
+            }
+        });
+        return Map.copyOf(result);
     }
 }

@@ -122,6 +122,14 @@ public final class JAction {
         return of(JActionType.INPUT_TEXT, param);
     }
 
+    public static JAction bindTarget() {
+        return bindTarget(new JBindTarget());
+    }
+
+    public static JAction bindTarget(JBindTarget param) {
+        return of(JActionType.BIND_TARGET, param);
+    }
+
     public static JAction startApp(String packageName) {
         JStartApp param = new JStartApp();
         param.packageName = packageName;

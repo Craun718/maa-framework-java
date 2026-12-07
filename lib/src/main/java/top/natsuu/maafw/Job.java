@@ -48,6 +48,10 @@ public class Job {
         return status().failed();
     }
 
+    public boolean cancelled() {
+        return status().cancelled();
+    }
+
     public boolean pending() {
         return status().pending();
     }

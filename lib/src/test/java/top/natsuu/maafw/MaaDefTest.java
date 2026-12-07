@@ -17,10 +17,15 @@ class MaaDefTest {
         assertEquals(MaaDef.Status.RUNNING, MaaDef.Status.of(2000));
         assertEquals(MaaDef.Status.SUCCEEDED, MaaDef.Status.of(3000));
         assertEquals(MaaDef.Status.FAILED, MaaDef.Status.of(4000));
+        assertEquals(MaaDef.Status.CANCELLED, MaaDef.Status.of(6000));
 
         assertTrue(MaaDef.Status.SUCCEEDED.succeeded());
         assertTrue(MaaDef.Status.FAILED.failed());
         assertTrue(MaaDef.Status.FAILED.done());
+        assertTrue(MaaDef.Status.CANCELLED.cancelled());
+        assertTrue(MaaDef.Status.CANCELLED.done());
+        assertFalse(MaaDef.Status.CANCELLED.succeeded());
+        assertFalse(MaaDef.Status.CANCELLED.failed());
         assertFalse(MaaDef.Status.RUNNING.done());
     }
 
@@ -29,6 +34,7 @@ class MaaDefTest {
         assertEquals(MaaDef.NotificationType.STARTING, MaaDef.NotificationType.of("Resource.Loading.Starting"));
         assertEquals(MaaDef.NotificationType.SUCCEEDED, MaaDef.NotificationType.of("Tasker.Task.Succeeded"));
         assertEquals(MaaDef.NotificationType.FAILED, MaaDef.NotificationType.of("Node.Action.Failed"));
+        assertEquals(MaaDef.NotificationType.CANCELLED, MaaDef.NotificationType.of("Tasker.Task.Cancelled"));
         assertEquals(MaaDef.NotificationType.UNKNOWN, MaaDef.NotificationType.of("Node.Action"));
         assertEquals(MaaDef.NotificationType.UNKNOWN, MaaDef.NotificationType.of(null));
     }
@@ -40,6 +46,7 @@ class MaaDefTest {
         assertNull(MaaDef.Algorithm.of("Missing"));
 
         assertEquals(MaaDef.Action.CLICK, MaaDef.Action.of("Click"));
+        assertEquals(MaaDef.Action.BIND_TARGET, MaaDef.Action.of("BindTarget"));
         assertEquals(MaaDef.Action.SCREENCAP, MaaDef.Action.of("Screencap"));
         assertEquals(MaaDef.Action.CUSTOM, MaaDef.Action.of("Custom"));
         assertNull(MaaDef.Action.of("Missing"));
@@ -115,6 +122,7 @@ class MaaDefTest {
         assertEquals(1L, MaaDef.LINUX_SCREENCAP_WLR);
         assertEquals(1L << 1, MaaDef.LINUX_SCREENCAP_EXT_IMAGE);
         assertEquals(1L << 2, MaaDef.LINUX_SCREENCAP_PIPE_WIRE);
+        assertEquals(1L << 3, MaaDef.LINUX_SCREENCAP_WESTON);
         assertEquals(0L, MaaDef.LINUX_INPUT_NONE);
         assertEquals(1L, MaaDef.LINUX_INPUT_WLR);
         assertEquals(1L << 1, MaaDef.LINUX_INPUT_UINPUT);

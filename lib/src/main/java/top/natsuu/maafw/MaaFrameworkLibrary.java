@@ -189,6 +189,11 @@ public interface MaaFrameworkLibrary extends Library {
 
     Pointer MaaCustomControllerCreate(MaaCallbacks.CustomControllerCallbacks controller, Pointer controllerArg);
 
+    Pointer MaaCustomControllerCreateV2(MaaCallbacks.CustomControllerCallbacks controller, Pointer controllerArg, int abiVersion,
+            long structSize);
+
+    Pointer MaaCustomControllerCreateFromLibrary(String libraryPath, String configJson);
+
     Pointer MaaDbgControllerCreate(String readPath);
 
     Pointer MaaReplayControllerCreate(String recordingPath);
