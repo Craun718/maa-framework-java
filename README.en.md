@@ -62,23 +62,31 @@ dependencies {
 
 ## Examples
 
-The `examples` Gradle project contains runnable Java samples under
-`examples/src/main/java/io/github/craun718/maafw/examples`. The first argument is the MaaFramework
-release `bin` directory; the AgentServer example also accepts the connection identifier as the
-second argument.
+The [examples](examples) directory groups the samples by what they demonstrate.
+
+- [quick-start](examples/quick-start) — Connect to an ADB device, load a resource bundle, and run a minimal task.
+- [custom-action](examples/custom-action) — Register and run a custom action.
+- [custom-recognition](examples/custom-recognition) — Register a custom recognition and demonstrate Context operations with DirectHit, which requires no OCR model.
+- [agent-client](examples/agent-client) — Connect to the Agent Server with a blank controller and run a remote custom action.
+- [agent-server](examples/agent-server) — Register a custom action and execute it in a separate process.
+
+Run these commands from the repository root. Replace the first argument with the `bin` directory from the MaaFramework release for your platform. The first three examples require a connected ADB device or a running emulator. Gradle puts each example's `resource` directory on the runtime classpath. The default `:examples:run` task also launches QuickStart.
 
 ```bash
-./gradlew :examples:run --args="/path/to/MaaFramework/bin"
 ./gradlew :examples:runQuickStart --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
 ./gradlew :examples:runCustomAction --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin my-agent"
+./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
 ```
 
-`QuickStart`, `CustomRecognitionExample`, `CustomActionExample`, and `AgentClientExample` expect an
-ADB device or a running `AgentServerExample`. The resource JSON files are loaded from the example
-classpath.
+The Agent examples run without ADB. Start the client in the first terminal. Once it prints its connection identifier, start the server in a second terminal and replace `7788` with the printed identifier. The client waits up to 30 seconds for the connection.
+
+```bash
+# Terminal 1
+./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
+
+# Terminal 2
+./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin 7788"
+```
 
 ## Official Release Distribution
 

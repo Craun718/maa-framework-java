@@ -63,18 +63,31 @@ dependencies {
 
 ## 示例
 
-`examples` Gradle 项目包含可运行的 Java 示例，源码位于 `examples/src/main/java/io/github/craun718/maafw/examples`。第一个参数是 MaaFramework release 的 `bin` 目录；AgentServer 示例还会接收第二个参数作为连接标识。
+[examples](examples) 按用途组织，每个目录都有独立的 Java 入口。
+
+- [quick-start](examples/quick-start) — 连接 ADB 设备，加载资源并运行最小任务。
+- [custom-action](examples/custom-action) — 注册并执行自定义动作。
+- [custom-recognition](examples/custom-recognition) — 注册自定义识别，使用 DirectHit 演示识别和 Context 操作，无需 OCR 模型。
+- [agent-client](examples/agent-client) — 使用空控制器连接 Agent Server，执行远端自定义动作。
+- [agent-server](examples/agent-server) — 注册自定义动作并在独立进程中执行。
+
+在仓库根目录运行下面的命令，将第一个参数换成当前平台 MaaFramework 发布包的 `bin` 目录。前三个示例需要已连接的 ADB 设备或正在运行的模拟器。Gradle 会把各示例的 `resource` 目录打包到运行时 classpath。默认 `:examples:run` 也会启动 QuickStart。
 
 ```bash
-./gradlew :examples:run --args="/path/to/MaaFramework/bin"
 ./gradlew :examples:runQuickStart --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
 ./gradlew :examples:runCustomAction --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin my-agent"
+./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
 ```
 
-`QuickStart`、`CustomRecognitionExample`、`CustomActionExample` 和 `AgentClientExample` 需要 ADB 设备或正在运行的 `AgentServerExample`。资源 JSON 文件从示例 classpath 加载。
+Agent 示例无需 ADB。先在第一个终端运行客户端。客户端打印连接标识后，在第二个终端启动服务端，并将示例中的 `7788` 换成客户端打印的标识。客户端等待连接的超时时间为 30 秒。
+
+```bash
+# 终端 1
+./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
+
+# 终端 2
+./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin 7788"
+```
 
 ## 官方 release 分发
 

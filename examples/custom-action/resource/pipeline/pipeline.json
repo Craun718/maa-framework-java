@@ -1,0 +1,10 @@
+{
+  "Startup": {
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "MyAct"
+      }
+    }
+  }
+}

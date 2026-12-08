@@ -1,0 +1,7 @@
+{
+  "Startup": {
+    "action": {
+      "type": "DoNothing"
+    }
+  }
+}
