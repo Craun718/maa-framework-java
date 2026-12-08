@@ -39,10 +39,14 @@ public final class MaaLibrary {
         return framework != null || agentServer != null;
     }
 
-    /** Loads the official MaaFramework release libraries from {@code directory}. */
+    /**
+     * Loads the official MaaFramework release libraries from {@code directory}.
+     * Relative paths are resolved against the process working directory.
+     */
     public static synchronized void open(Path directory, boolean agentServerMode) {
         Objects.requireNonNull(directory, "directory");
-        if (!Files.isDirectory(directory)) {
+        Path absoluteDirectory = directory.toAbsolutePath();
+        if (!Files.isDirectory(absoluteDirectory)) {
             throw new IllegalArgumentException("MaaFramework library directory does not exist: " + directory);
         }
 
@@ -51,7 +55,7 @@ public final class MaaLibrary {
         String platform = platform();
 
         if (agentServerMode) {
-            agentServerPath = resolve(directory, "MaaAgentServer", platform);
+            agentServerPath = resolve(absoluteDirectory, "MaaAgentServer", platform);
             if (!Files.isRegularFile(agentServerPath)) {
                 throw new IllegalArgumentException("MaaAgentServer library not found: " + agentServerPath);
             }
@@ -59,9 +63,9 @@ public final class MaaLibrary {
                     LIBRARY_OPTIONS);
             MaaLibrary.agentServer = loadedAgentServer;
         } else {
-            frameworkPath = resolve(directory, "MaaFramework", platform);
-            toolkitPath = resolve(directory, "MaaToolkit", platform);
-            agentClientPath = resolve(directory, "MaaAgentClient", platform);
+            frameworkPath = resolve(absoluteDirectory, "MaaFramework", platform);
+            toolkitPath = resolve(absoluteDirectory, "MaaToolkit", platform);
+            agentClientPath = resolve(absoluteDirectory, "MaaAgentClient", platform);
             if (!Files.isRegularFile(frameworkPath) || !Files.isRegularFile(toolkitPath) || !Files.isRegularFile(agentClientPath)) {
                 throw new IllegalArgumentException("MaaFramework, MaaToolkit and MaaAgentClient libraries are required under " + directory);
             }
@@ -165,7 +169,7 @@ public final class MaaLibrary {
 
     static String defaultAgentBinaryPath(Path directory) {
         if (directory != null) {
-            Path agentDirectory = directory.resolve("../share/MaaAgentBinary").normalize();
+            Path agentDirectory = directory.toAbsolutePath().resolve("../share/MaaAgentBinary").normalize();
             if (Files.isDirectory(agentDirectory)) {
                 return agentDirectory.toString();
             }

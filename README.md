@@ -71,22 +71,22 @@ dependencies {
 - [agent-client](examples/agent-client) — 使用空控制器连接 Agent Server，执行远端自定义动作。
 - [agent-server](examples/agent-server) — 注册自定义动作并在独立进程中执行。
 
-在仓库根目录运行下面的命令，将第一个参数换成当前平台 MaaFramework 发布包的 `bin` 目录。前三个示例需要已连接的 ADB 设备或正在运行的模拟器。Gradle 会把各示例的 `resource` 目录打包到运行时 classpath。默认 `:examples:run` 也会启动 QuickStart。
+在仓库根目录运行下面的命令。第一个参数是当前平台 MaaFramework 发布包的 `bin` 目录，可以使用绝对路径或相对于 `examples/` 的路径。以下命令以发布包解压在仓库根目录的 `release/` 为例。前三个示例需要已连接的 ADB 设备或正在运行的模拟器。Gradle 会把各示例的 `resource` 目录打包到运行时 classpath。默认 `:examples:run` 也会启动 QuickStart。
 
 ```bash
-./gradlew :examples:runQuickStart --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomAction --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
+./gradlew :examples:runQuickStart --args="../release/bin"
+./gradlew :examples:runCustomAction --args="../release/bin"
+./gradlew :examples:runCustomRecognition --args="../release/bin"
 ```
 
 Agent 示例无需 ADB。先在第一个终端运行客户端。客户端打印连接标识后，在第二个终端启动服务端，并将示例中的 `7788` 换成客户端打印的标识。客户端等待连接的超时时间为 30 秒。
 
 ```bash
 # 终端 1
-./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
+./gradlew :examples:runAgentClient --args="../release/bin"
 
 # 终端 2
-./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin 7788"
+./gradlew :examples:runAgentServer --args="../release/bin 7788"
 ```
 
 ## 官方 release 分发
@@ -188,7 +188,7 @@ MAA_FRAMEWORK_LIB_DIR=/path/to/release/bin ./gradlew :lib:test
 
 `MaaLibrary.close()` 会释放已加载的库引用，用于测试或在不同 release 二进制之间切换。调用前请先关闭所有 resource、controller、tasker、AgentClient/AgentServer、buffer 和 sink 对象。
 
-`MaaLibrary.libraryDirectory()` 返回传给 `open` 的目录。当目录是官方 release 布局中的 `bin/` 时，`MaaLibrary.defaultAgentBinaryPath()` 会自动解析同级 `share/MaaAgentBinary/` 目录。默认的 `AdbController` 构造器使用解析出的路径；接受显式 `Path agentPath` 的重载可以覆盖它。
+`MaaLibrary.open(...)` 按进程工作目录解析相对路径，并使用绝对路径加载原生库。随应用分发时，可以由启动器确定安装目录，再传入 `appHome.resolve("bin")`。`MaaLibrary.libraryDirectory()` 返回传给 `open` 的目录。当目录是官方 release 布局中的 `bin/` 时，`MaaLibrary.defaultAgentBinaryPath()` 会自动解析同级 `share/MaaAgentBinary/` 目录。默认的 `AdbController` 构造器使用解析出的路径；接受显式 `Path agentPath` 的重载可以覆盖它。
 
 ## 快速开始
 
