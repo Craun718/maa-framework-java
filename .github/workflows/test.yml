@@ -109,7 +109,7 @@ jobs:
         shell: bash
         env:
           MAA_FRAMEWORK_LIB_DIR: ${{ github.workspace }}/deps/bin
-        run: ./gradlew :lib:test
+        run: ./gradlew :lib:test :examples:test
 
       - name: Upload Test Reports
         if: always()
@@ -119,4 +119,6 @@ jobs:
           path: |
             lib/build/reports/tests/test
             lib/build/test-results/test
+            examples/build/reports/tests/test
+            examples/build/test-results/test
           if-no-files-found: warn

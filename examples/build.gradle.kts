@@ -8,6 +8,8 @@ repositories {
 
 dependencies {
     implementation(project(":lib"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -22,7 +24,17 @@ application {
 
 extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
     java {
-        target("*/src/main/java/**/*.java")
+        target("*/src/main/java/**/*.java", "src/test/java/**/*.java")
+    }
+}
+
+tasks.test {
+    useJUnitPlatform()
+
+    val libDir = providers.gradleProperty("maafw.libDir").orElse(providers.environmentVariable("MAA_FRAMEWORK_LIB_DIR"))
+    inputs.property("maafw.libDir", libDir.orElse(""))
+    if (libDir.isPresent) {
+        systemProperty("maafw.libDir", libDir.get())
     }
 }
 
