@@ -79,14 +79,14 @@ dependencies {
 ./gradlew :examples:runCustomRecognition --args="../release/bin"
 ```
 
-Agent 示例无需 ADB。先在第一个终端运行客户端。客户端打印连接标识后，在第二个终端启动服务端，并将示例中的 `7788` 换成客户端打印的标识。客户端等待连接的超时时间为 30 秒。
+Agent 示例无需 ADB。先在第一个终端运行客户端，由系统分配可用的本机 TCP 端口。客户端打印连接标识后，在第二个终端启动服务端，并将 `CLIENT_IDENTIFIER` 换成客户端打印的值。客户端等待连接的超时时间为 30 秒。
 
 ```bash
 # 终端 1
 ./gradlew :examples:runAgentClient --args="../release/bin"
 
 # 终端 2
-./gradlew :examples:runAgentServer --args="../release/bin 7788"
+./gradlew :examples:runAgentServer --args="../release/bin CLIENT_IDENTIFIER"
 ```
 
 ## 官方 release 分发

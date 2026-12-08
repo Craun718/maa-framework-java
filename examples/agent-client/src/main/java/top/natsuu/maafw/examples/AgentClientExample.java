@@ -21,7 +21,7 @@ public final class AgentClientExample {
 
         try (BlankController controller = new BlankController();
                 Resource resource = new Resource();
-                AgentClient client = AgentClient.createTcp(7788)) {
+                AgentClient client = AgentClient.createTcp()) {
             if (!controller.postConnection().waitFor().succeeded()) {
                 throw new IllegalStateException("Blank controller connection failed");
             }

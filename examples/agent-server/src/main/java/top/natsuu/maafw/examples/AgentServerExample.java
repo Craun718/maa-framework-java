@@ -13,11 +13,11 @@ public final class AgentServerExample {
     }
 
     public static void main(String[] args) {
-        Path libraryDir = args.length > 0 ? Path.of(args[0]) : Path.of("bin");
-        String identifier = args.length > 1 ? args[1] : "7788";
-        if (identifier.isBlank()) {
-            throw new IllegalArgumentException("Provide the connection identifier printed by the Agent client");
+        if (args.length < 2 || args[1].isBlank()) {
+            throw new IllegalArgumentException("Provide the MaaFramework bin directory and the identifier printed by the Agent client");
         }
+        Path libraryDir = Path.of(args[0]);
+        String identifier = args[1];
 
         MaaLibrary.open(libraryDir, true);
         try {

@@ -78,14 +78,14 @@ Run these commands from the repository root. The first argument is the `bin` dir
 ./gradlew :examples:runCustomRecognition --args="../release/bin"
 ```
 
-The Agent examples run without ADB. Start the client in the first terminal. Once it prints its connection identifier, start the server in a second terminal and replace `7788` with the printed identifier. The client waits up to 30 seconds for the connection.
+The Agent examples run without ADB. Start the client in the first terminal and let the system assign an available local TCP port. Once the client prints its connection identifier, start the server in a second terminal and replace `CLIENT_IDENTIFIER` with the printed value. The client waits up to 30 seconds for the connection.
 
 ```bash
 # Terminal 1
 ./gradlew :examples:runAgentClient --args="../release/bin"
 
 # Terminal 2
-./gradlew :examples:runAgentServer --args="../release/bin 7788"
+./gradlew :examples:runAgentServer --args="../release/bin CLIENT_IDENTIFIER"
 ```
 
 ## Official Release Distribution
