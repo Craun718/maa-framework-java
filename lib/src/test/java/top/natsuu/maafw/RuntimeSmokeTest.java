@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -65,11 +66,46 @@ class RuntimeSmokeTest {
         for (boolean agentServerMode : List.of(false, true)) {
             try {
                 MaaLibrary.open(relativeDir, agentServerMode);
+                assertTrue(MaaLibrary.isOpen());
                 assertEquals(relativeDir, MaaLibrary.libraryDirectory());
                 assertFalse(MaaLibrary.version().isBlank());
+                if (agentServerMode) {
+                    assertAbsoluteLibraryPath(MaaLibrary.agentServerPath(), absoluteDir);
+                    assertSame(MaaLibrary.agentServer(), MaaLibrary.framework());
+                    assertThrows(IllegalStateException.class, MaaLibrary::toolkit);
+                    assertThrows(IllegalStateException.class, AgentClient::new);
+                    assertThrows(IllegalStateException.class, AgentClient::createTcp);
+                } else {
+                    assertAbsoluteLibraryPath(MaaLibrary.frameworkPath(), absoluteDir);
+                    assertAbsoluteLibraryPath(MaaLibrary.toolkitPath(), absoluteDir);
+                    assertAbsoluteLibraryPath(MaaLibrary.agentClientPath(), absoluteDir);
+                    assertThrows(IllegalStateException.class, MaaLibrary::agentServer);
+                }
             } finally {
                 MaaLibrary.close();
             }
+            assertFalse(MaaLibrary.isOpen());
+        }
+    }
+
+    private static void assertAbsoluteLibraryPath(Path library, Path directory) {
+        assertTrue(library.isAbsolute());
+        assertEquals(directory, library.getParent().normalize());
+    }
+
+    @Test
+    void agentClientGetsGeneratedAndExplicitIdentifiers() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        // Leave room for the native IPC directory within Unix socket path limits.
+        String explicit = "j" + UUID.randomUUID().toString().substring(0, 8);
+        try (AgentClient automatic = new AgentClient(); AgentClient named = new AgentClient(explicit)) {
+            assertNotNull(automatic.identifier());
+            assertFalse(automatic.identifier().isBlank());
+            assertEquals(explicit, named.identifier());
+        } finally {
+            MaaLibrary.close();
         }
     }
 

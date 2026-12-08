@@ -1,6 +1,9 @@
 package top.natsuu.maafw;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,6 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class AgentClientTest {
+
+    private static final Pointer HANDLE = Pointer.createConstant(1234);
 
     private Field agentClientField;
     private Object originalAgentClient;
@@ -77,6 +82,77 @@ class AgentClientTest {
         IllegalStateException error = assertThrows(IllegalStateException.class, AgentClient::createTcp);
 
         assertTrue(error.getMessage().contains("Failed to create TCP agent client"), error::getMessage);
+    }
+
+    @Test
+    void defaultAndEmptyIdentifiersRequestNativeGeneratedIdentifier() throws Exception {
+        var creationCalls = new ArrayList<String>();
+        installAgentClient((proxy, method, args) -> switch (method.getName()) {
+            case "MaaAgentClientCreateV2" -> {
+                assertNull(args[0]);
+                creationCalls.add(method.getName());
+                yield HANDLE;
+            }
+            case "MaaAgentClientDestroy" -> null;
+            default -> throw new AssertionError("Unexpected native call: " + method.getName());
+        });
+
+        try (AgentClient automatic = new AgentClient(); AgentClient empty = new AgentClient("")) {
+            assertEquals(List.of("MaaAgentClientCreateV2", "MaaAgentClientCreateV2"), creationCalls);
+        }
+    }
+
+    @Test
+    void identifierConstructorReportsNativeCreationFailure() throws Exception {
+        installAgentClient((proxy, method, args) -> {
+            assertEquals("MaaAgentClientCreateV2", method.getName());
+            return Pointer.NULL;
+        });
+
+        IllegalStateException error = assertThrows(IllegalStateException.class, AgentClient::new);
+        assertEquals("Failed to create agent client", error.getMessage());
+    }
+
+    @Test
+    void timeoutForwardsMillisecondsAndReturnsTheNativeBoolean() throws Exception {
+        var timeouts = new ArrayList<Long>();
+        installAgentClient((proxy, method, args) -> switch (method.getName()) {
+            case "MaaAgentClientCreateTcp" -> HANDLE;
+            case "MaaAgentClientDestroy" -> null;
+            case "MaaAgentClientSetTimeout" -> {
+                assertSame(HANDLE, args[0]);
+                long milliseconds = (long) args[1];
+                timeouts.add(milliseconds);
+                yield milliseconds < 0 ? (byte) 0 : (byte) 1;
+            }
+            default -> throw new AssertionError("Unexpected native call: " + method.getName());
+        });
+
+        try (AgentClient client = AgentClient.createTcp()) {
+            assertTrue(client.setTimeout(0));
+            assertTrue(client.setTimeout(1500));
+            assertFalse(client.setTimeout(-1));
+        }
+        assertEquals(List.of(0L, 1500L, -1L), timeouts);
+    }
+
+    @Test
+    void nullResourcesAndSinksFailBeforeCallingNativeCode() throws Exception {
+        installAgentClient((proxy, method, args) -> switch (method.getName()) {
+            case "MaaAgentClientCreateTcp" -> HANDLE;
+            case "MaaAgentClientDestroy" -> null;
+            default -> throw new AssertionError("Unexpected native call: " + method.getName());
+        });
+
+        try (AgentClient client = AgentClient.createTcp()) {
+            Resource resource = new Resource(HANDLE);
+            Controller controller = new Controller(HANDLE);
+            Tasker tasker = new Tasker(HANDLE);
+            assertThrows(NullPointerException.class, () -> client.bind(null));
+            assertThrows(NullPointerException.class, () -> client.registerSink(null, controller, tasker));
+            assertThrows(NullPointerException.class, () -> client.registerSink(resource, null, tasker));
+            assertThrows(NullPointerException.class, () -> client.registerSink(resource, controller, null));
+        }
     }
 
     private void installAgentClient(InvocationHandler handler) throws Exception {
