@@ -20,17 +20,38 @@ application {
     mainClass.set("top.natsuu.maafw.examples.QuickStart")
 }
 
-fun registerExample(name: String, className: String) {
+extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
+    java {
+        target("*/src/main/java/**/*.java")
+    }
+}
+
+val exampleSources = sourceSets.main.get()
+
+fun exampleBundle(directory: String) {
+    tasks.processResources {
+        from("$directory/resource") {
+            into(directory)
+        }
+    }
+}
+
+fun registerExample(directory: String, name: String, className: String) {
+    exampleSources.java.srcDir("$directory/src/main/java")
     tasks.register<JavaExec>("run$name") {
         group = "examples"
         description = "Runs the $name example"
-        classpath = sourceSets["main"].runtimeClasspath
+        classpath = exampleSources.runtimeClasspath
         mainClass.set(className)
     }
 }
 
-registerExample("QuickStart", "top.natsuu.maafw.examples.QuickStart")
-registerExample("CustomRecognition", "top.natsuu.maafw.examples.CustomRecognitionExample")
-registerExample("CustomAction", "top.natsuu.maafw.examples.CustomActionExample")
-registerExample("AgentClient", "top.natsuu.maafw.examples.AgentClientExample")
-registerExample("AgentServer", "top.natsuu.maafw.examples.AgentServerExample")
+registerExample("quick-start", "QuickStart", "top.natsuu.maafw.examples.QuickStart")
+registerExample("custom-action", "CustomAction", "top.natsuu.maafw.examples.CustomActionExample")
+registerExample("custom-recognition", "CustomRecognition", "top.natsuu.maafw.examples.CustomRecognitionExample")
+registerExample("agent-client", "AgentClient", "top.natsuu.maafw.examples.AgentClientExample")
+registerExample("agent-server", "AgentServer", "top.natsuu.maafw.examples.AgentServerExample")
+
+exampleBundle("quick-start")
+exampleBundle("custom-action")
+exampleBundle("custom-recognition")

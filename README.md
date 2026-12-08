@@ -63,18 +63,31 @@ dependencies {
 
 ## 示例
 
-`examples` Gradle 项目包含可运行的 Java 示例，源码位于 `examples/src/main/java/io/github/craun718/maafw/examples`。第一个参数是 MaaFramework release 的 `bin` 目录；AgentServer 示例还会接收第二个参数作为连接标识。
+[examples](examples) 按用途组织，每个目录都有独立的 Java 入口。
+
+- [quick-start](examples/quick-start) — 连接 ADB 设备，加载资源并运行最小任务。
+- [custom-action](examples/custom-action) — 注册并执行自定义动作。
+- [custom-recognition](examples/custom-recognition) — 注册自定义识别，使用 DirectHit 演示识别和 Context 操作，无需 OCR 模型。
+- [agent-client](examples/agent-client) — 使用空控制器连接 Agent Server，执行远端自定义动作。
+- [agent-server](examples/agent-server) — 注册自定义动作并在独立进程中执行。
+
+在仓库根目录运行下面的命令。第一个参数是当前平台 MaaFramework 发布包的 `bin` 目录，可以使用绝对路径或相对于 `examples/` 的路径。以下命令以发布包解压在仓库根目录的 `release/` 为例。前三个示例需要已连接的 ADB 设备或正在运行的模拟器。Gradle 会把各示例的 `resource` 目录打包到运行时 classpath。默认 `:examples:run` 也会启动 QuickStart。
 
 ```bash
-./gradlew :examples:run --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runQuickStart --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomAction --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin my-agent"
+./gradlew :examples:runQuickStart --args="../release/bin"
+./gradlew :examples:runCustomAction --args="../release/bin"
+./gradlew :examples:runCustomRecognition --args="../release/bin"
 ```
 
-`QuickStart`、`CustomRecognitionExample`、`CustomActionExample` 和 `AgentClientExample` 需要 ADB 设备或正在运行的 `AgentServerExample`。资源 JSON 文件从示例 classpath 加载。
+Agent 示例无需 ADB。先在第一个终端运行客户端，由系统分配可用的本机 TCP 端口。客户端打印连接标识后，在第二个终端启动服务端，并将 `CLIENT_IDENTIFIER` 换成客户端打印的值。客户端等待连接的超时时间为 30 秒。
+
+```bash
+# 终端 1
+./gradlew :examples:runAgentClient --args="../release/bin"
+
+# 终端 2
+./gradlew :examples:runAgentServer --args="../release/bin CLIENT_IDENTIFIER"
+```
 
 ## 官方 release 分发
 
@@ -175,7 +188,7 @@ MAA_FRAMEWORK_LIB_DIR=/path/to/release/bin ./gradlew :lib:test
 
 `MaaLibrary.close()` 会释放已加载的库引用，用于测试或在不同 release 二进制之间切换。调用前请先关闭所有 resource、controller、tasker、AgentClient/AgentServer、buffer 和 sink 对象。
 
-`MaaLibrary.libraryDirectory()` 返回传给 `open` 的目录。当目录是官方 release 布局中的 `bin/` 时，`MaaLibrary.defaultAgentBinaryPath()` 会自动解析同级 `share/MaaAgentBinary/` 目录。默认的 `AdbController` 构造器使用解析出的路径；接受显式 `Path agentPath` 的重载可以覆盖它。
+`MaaLibrary.open(...)` 按进程工作目录解析相对路径，并使用绝对路径加载原生库。随应用分发时，可以由启动器确定安装目录，再传入 `appHome.resolve("bin")`。`MaaLibrary.libraryDirectory()` 返回传给 `open` 的目录。当目录是官方 release 布局中的 `bin/` 时，`MaaLibrary.defaultAgentBinaryPath()` 会自动解析同级 `share/MaaAgentBinary/` 目录。默认的 `AdbController` 构造器使用解析出的路径；接受显式 `Path agentPath` 的重载可以覆盖它。
 
 ## 快速开始
 

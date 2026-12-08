@@ -62,23 +62,31 @@ dependencies {
 
 ## Examples
 
-The `examples` Gradle project contains runnable Java samples under
-`examples/src/main/java/io/github/craun718/maafw/examples`. The first argument is the MaaFramework
-release `bin` directory; the AgentServer example also accepts the connection identifier as the
-second argument.
+The [examples](examples) directory groups the samples by what they demonstrate.
+
+- [quick-start](examples/quick-start) — Connect to an ADB device, load a resource bundle, and run a minimal task.
+- [custom-action](examples/custom-action) — Register and run a custom action.
+- [custom-recognition](examples/custom-recognition) — Register a custom recognition and demonstrate Context operations with DirectHit, which requires no OCR model.
+- [agent-client](examples/agent-client) — Connect to the Agent Server with a blank controller and run a remote custom action.
+- [agent-server](examples/agent-server) — Register a custom action and execute it in a separate process.
+
+Run these commands from the repository root. The first argument is the `bin` directory from the MaaFramework release for your platform. It can be absolute or relative to `examples/`. The commands below assume you extracted the release to `release/` in the repository root. The first three examples require a connected ADB device or a running emulator. Gradle puts each example's `resource` directory on the runtime classpath. The default `:examples:run` task also launches QuickStart.
 
 ```bash
-./gradlew :examples:run --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runQuickStart --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomRecognition --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runCustomAction --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentClient --args="/path/to/MaaFramework/bin"
-./gradlew :examples:runAgentServer --args="/path/to/MaaFramework/bin my-agent"
+./gradlew :examples:runQuickStart --args="../release/bin"
+./gradlew :examples:runCustomAction --args="../release/bin"
+./gradlew :examples:runCustomRecognition --args="../release/bin"
 ```
 
-`QuickStart`, `CustomRecognitionExample`, `CustomActionExample`, and `AgentClientExample` expect an
-ADB device or a running `AgentServerExample`. The resource JSON files are loaded from the example
-classpath.
+The Agent examples run without ADB. Start the client in the first terminal and let the system assign an available local TCP port. Once the client prints its connection identifier, start the server in a second terminal and replace `CLIENT_IDENTIFIER` with the printed value. The client waits up to 30 seconds for the connection.
+
+```bash
+# Terminal 1
+./gradlew :examples:runAgentClient --args="../release/bin"
+
+# Terminal 2
+./gradlew :examples:runAgentServer --args="../release/bin CLIENT_IDENTIFIER"
+```
 
 ## Official Release Distribution
 
@@ -221,6 +229,8 @@ Official release file names are resolved automatically:
 `MaaLibrary.close()` drops the loaded library references for tests or for swapping release
 binaries. Close all resource, controller, tasker, AgentClient/AgentServer, buffer, and sink objects
 before calling it.
+
+`MaaLibrary.open(...)` resolves relative paths against the process working directory and uses absolute paths to load the native libraries. For a distributed application, have the launcher determine the installation directory and pass `appHome.resolve("bin")`.
 
 `MaaLibrary.libraryDirectory()` returns the directory passed to `open`. When the directory is the
 official release layout's `bin/`, `MaaLibrary.defaultAgentBinaryPath()` resolves the sibling

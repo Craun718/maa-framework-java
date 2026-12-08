@@ -1,0 +1,23 @@
+{
+  "Startup": {
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "MyRec"
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    }
+  },
+  "TaskA": {
+    "action": {
+      "type": "DoNothing"
+    }
+  },
+  "TaskB": {
+    "action": {
+      "type": "DoNothing"
+    }
+  }
+}

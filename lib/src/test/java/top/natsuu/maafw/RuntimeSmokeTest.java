@@ -52,6 +52,28 @@ class RuntimeSmokeTest {
     }
 
     @Test
+    void loadsReleaseFromRelativeDirectoryInBothModes() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+
+        Path workingDir = Path.of("").toAbsolutePath();
+        Path absoluteDir = libraryDir.toAbsolutePath().normalize();
+        Assumptions.assumeTrue(workingDir.getRoot().equals(absoluteDir.getRoot()),
+                "Native release and working directory must share a filesystem root");
+        Path relativeDir = workingDir.relativize(absoluteDir);
+
+        for (boolean agentServerMode : List.of(false, true)) {
+            try {
+                MaaLibrary.open(relativeDir, agentServerMode);
+                assertEquals(relativeDir, MaaLibrary.libraryDirectory());
+                assertFalse(MaaLibrary.version().isBlank());
+            } finally {
+                MaaLibrary.close();
+            }
+        }
+    }
+
+    @Test
     void clientModeLifecycleMatchesReleaseLibrary() throws Exception {
         Path libraryDir = libraryDir();
         Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
