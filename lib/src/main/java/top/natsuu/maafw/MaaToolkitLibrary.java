@@ -58,6 +58,30 @@ public interface MaaToolkitLibrary extends Library {
 
     String MaaToolkitIOSDeviceListGetWarnings(Pointer list);
 
+    Pointer MaaToolkitHarmonyOSDeviceListCreate();
+
+    void MaaToolkitHarmonyOSDeviceListDestroy(Pointer list);
+
+    byte MaaToolkitHarmonyOSDeviceFind(Pointer list);
+
+    byte MaaToolkitHarmonyOSDeviceFindSpecified(String hdcPath, Pointer list);
+
+    long MaaToolkitHarmonyOSDeviceListSize(Pointer list);
+
+    Pointer MaaToolkitHarmonyOSDeviceListAt(Pointer list, long index);
+
+    String MaaToolkitHarmonyOSDeviceGetName(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetHdcPath(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetHdcSerial(Pointer device);
+
+    long MaaToolkitHarmonyOSDeviceGetScreencapMethods(Pointer device);
+
+    long MaaToolkitHarmonyOSDeviceGetInputMethods(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetConfig(Pointer device);
+
     Pointer MaaToolkitDesktopWindowListCreate();
 
     void MaaToolkitDesktopWindowListDestroy(Pointer handle);

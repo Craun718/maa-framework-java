@@ -37,6 +37,16 @@ public final class MaaDef {
     public static final int IOS_CONNECTION_USB = 1;
     public static final int IOS_CONNECTION_WIFI = 2;
 
+    public static final long HARMONYOS_SCREENCAP_NONE = 0L;
+    public static final long HARMONYOS_SCREENCAP_SNAPSHOT_DISPLAY_AND_RECV = 1L;
+    public static final long HARMONYOS_SCREENCAP_SCREEN_CAP = 1L << 1;
+    public static final long HARMONYOS_SCREENCAP_ALL = HARMONYOS_SCREENCAP_SNAPSHOT_DISPLAY_AND_RECV | HARMONYOS_SCREENCAP_SCREEN_CAP;
+    public static final long HARMONYOS_SCREENCAP_DEFAULT = HARMONYOS_SCREENCAP_ALL;
+    public static final long HARMONYOS_INPUT_NONE = 0L;
+    public static final long HARMONYOS_INPUT_HDC_SHELL = 1L;
+    public static final long HARMONYOS_INPUT_ALL = HARMONYOS_INPUT_HDC_SHELL;
+    public static final long HARMONYOS_INPUT_DEFAULT = HARMONYOS_INPUT_HDC_SHELL;
+
     public static final long WIN32_SCREENCAP_NONE = 0L;
     public static final long WIN32_SCREENCAP_GDI = 1L;
     public static final long WIN32_SCREENCAP_FRAME_POOL = 1L << 1;

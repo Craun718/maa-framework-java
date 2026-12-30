@@ -109,6 +109,46 @@ public final class Toolkit {
         }
     }
 
+    /** Finds online HarmonyOS devices by searching for locally installed HDC executables. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices() {
+        return findHarmonyOSDevices((String) null);
+    }
+
+    /** Finds online HarmonyOS devices using the specified HDC executable. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices(Path hdcPath) {
+        return findHarmonyOSDevices(hdcPath.toString());
+    }
+
+    /** Finds online HarmonyOS devices. A null or blank path enables HDC auto-discovery. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices(String hdcPath) {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        Pointer list = api.MaaToolkitHarmonyOSDeviceListCreate();
+        if (list == null) {
+            throw new IllegalStateException("Failed to create HarmonyOS device list");
+        }
+        try {
+            boolean autoDiscover = hdcPath == null || hdcPath.isBlank();
+            byte found = autoDiscover ? api.MaaToolkitHarmonyOSDeviceFind(list) : api.MaaToolkitHarmonyOSDeviceFindSpecified(hdcPath, list);
+            if (!MaaStringBuffer.toBoolean(found)) {
+                throw new IllegalStateException(
+                    autoDiscover ? "Failed to find HarmonyOS devices" : "Failed to find HarmonyOS devices with hdc: " + hdcPath);
+            }
+            long size = api.MaaToolkitHarmonyOSDeviceListSize(list);
+            List<HarmonyOSDevice> devices = new ArrayList<>((int) Math.min(size, Integer.MAX_VALUE));
+            for (long i = 0; i < size; i++) {
+                Pointer device = api.MaaToolkitHarmonyOSDeviceListAt(list, i);
+                devices.add(new HarmonyOSDevice(stringOrEmpty(api.MaaToolkitHarmonyOSDeviceGetName(device)),
+                    Path.of(api.MaaToolkitHarmonyOSDeviceGetHdcPath(device)),
+                    stringOrEmpty(api.MaaToolkitHarmonyOSDeviceGetHdcSerial(device)),
+                    api.MaaToolkitHarmonyOSDeviceGetScreencapMethods(device), api.MaaToolkitHarmonyOSDeviceGetInputMethods(device),
+                    MaaJson.parseObject(api.MaaToolkitHarmonyOSDeviceGetConfig(device))));
+            }
+            return List.copyOf(devices);
+        } finally {
+            api.MaaToolkitHarmonyOSDeviceListDestroy(list);
+        }
+    }
+
     /** Finds HTTP(S) tabs in the default Chrome profile. Chrome may prompt for approval. */
     public static List<BrowserPage> findBrowserPages() {
         return findBrowserPages(null);
