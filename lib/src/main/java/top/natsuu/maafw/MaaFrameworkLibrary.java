@@ -215,6 +215,8 @@ public interface MaaFrameworkLibrary extends Library {
 
     Pointer MaaGamepadControllerCreate(Pointer windowHandle, long gamepadType, long screencapMethod);
 
+    Pointer MaaIpcControllerCreate(String connection);
+
     void MaaControllerDestroy(Pointer controller);
 
     long MaaControllerAddSink(Pointer controller, MaaCallbacks.EventCallback sink, Pointer transArg);

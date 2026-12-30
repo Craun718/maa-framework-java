@@ -247,6 +247,28 @@ public final class Toolkit {
         return new PortalHelper(handle, true);
     }
 
+    /**
+     * Opens the current user's Windows RDP child desktop and starts the bundled provider.
+     * Call from a worker thread. Close the returned session after closing its IPC controller.
+     *
+     * @throws IllegalStateException if the provider cannot start or the platform is unsupported
+     */
+    public static Win32ChildSession startWin32ChildSessionProvider() {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        try (MaaStringBuffer connection = new MaaStringBuffer()) {
+            Pointer handle = api.MaaToolkitWin32ChildSessionStartProvider(connection.handle());
+            if (handle == null) {
+                throw new IllegalStateException("Failed to start Windows child session provider");
+            }
+            try {
+                return new Win32ChildSession(api, handle, connection.getUtf8());
+            } catch (RuntimeException | Error e) {
+                api.MaaToolkitWin32ChildSessionDestroy(handle);
+                throw e;
+            }
+        }
+    }
+
     private static String stringOrEmpty(String value) {
         return value == null ? "" : value;
     }

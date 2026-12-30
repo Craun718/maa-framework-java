@@ -154,6 +154,10 @@ public interface MaaToolkitLibrary extends Library {
 
     void MaaToolkitPortalHelperSetRestoreToken(Pointer helper, String token);
 
+    Pointer MaaToolkitWin32ChildSessionStartProvider(Pointer connection);
+
+    void MaaToolkitWin32ChildSessionDestroy(Pointer session);
+
     interface IOSDeviceCancelCallback extends Callback {
 
         byte invoke(Pointer userdata);

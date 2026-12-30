@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
@@ -146,6 +147,33 @@ class RuntimeSmokeTest {
             try (HarmonyOSController controller = new HarmonyOSController(device)) {
                 assertNotNull(controller.handle());
             }
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
+    void createsIpcControllerFromProviderConnectionJson() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        String connection = MaaJson.write(Map.of("endpoint", "tcp://127.0.0.1:12345", "token", "test-token"));
+        try (IpcController controller = new IpcController(connection)) {
+            assertNotNull(controller.handle());
+            assertThrows(IllegalStateException.class, () -> new IpcController("{}"));
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsUnsupportedWin32ChildSession() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        try {
+            assertThrows(IllegalStateException.class, Toolkit::startWin32ChildSessionProvider);
         } finally {
             MaaLibrary.close();
         }
