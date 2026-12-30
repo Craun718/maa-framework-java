@@ -351,6 +351,21 @@ class DataModelTest {
     }
 
     @Test
+    void taskDetailRetriesAfterANodeLookupFails() {
+        AtomicInteger attempts = new AtomicInteger();
+        TaskDetail detail = new TaskDetail(9L, "Main", List.of(1L, 2L), MaaDef.Status.SUCCEEDED, nodeId -> {
+            if (nodeId == 2L && attempts.getAndIncrement() == 0) {
+                return null;
+            }
+            return new NodeDetail(nodeId, "Node-" + nodeId, null, null, true);
+        });
+
+        assertThrows(IllegalStateException.class, detail::nodes);
+        assertEquals(2, detail.nodes().size());
+        assertThrows(UnsupportedOperationException.class, () -> detail.nodes().clear());
+    }
+
+    @Test
     void contextSinkParsesNodeWaitFreezesDetails() {
         class Sink extends ContextEventSink {
 
