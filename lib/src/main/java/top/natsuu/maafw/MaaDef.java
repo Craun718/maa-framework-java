@@ -76,6 +76,8 @@ public final class MaaDef {
     public static final long MACOS_INPUT_NONE = 0L;
     public static final long MACOS_INPUT_GLOBAL_EVENT = 1L;
     public static final long MACOS_INPUT_POST_TO_PID = 1L << 1;
+    /** Experimental gesture input for native iOS apps on macOS, using contact 0. */
+    public static final long MACOS_INPUT_GESTURE = 1L << 2;
 
     public static final long LINUX_SCREENCAP_NONE = 0L;
     public static final long LINUX_SCREENCAP_WLR = 1L;
