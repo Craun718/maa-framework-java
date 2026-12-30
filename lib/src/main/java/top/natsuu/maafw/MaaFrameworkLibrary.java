@@ -185,6 +185,8 @@ public interface MaaFrameworkLibrary extends Library {
 
     Pointer MaaMacOSControllerCreate(int windowId, long screencapMethod, long inputMethod);
 
+    Pointer MaaBrowserControllerCreate(String targetId, BrowserConnection.ByReference connection, long inputMethod);
+
     Pointer MaaAndroidNativeControllerCreate(String configJson);
 
     Pointer MaaCustomControllerCreate(MaaCallbacks.CustomControllerCallbacks controller, Pointer controllerArg);

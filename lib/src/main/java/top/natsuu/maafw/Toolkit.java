@@ -109,6 +109,35 @@ public final class Toolkit {
         }
     }
 
+    /** Finds HTTP(S) tabs in the default Chrome profile. Chrome may prompt for approval. */
+    public static List<BrowserPage> findBrowserPages() {
+        return findBrowserPages(null);
+    }
+
+    /** Finds HTTP(S) tabs using an Attach or Endpoint connection. */
+    public static List<BrowserPage> findBrowserPages(BrowserConnection connection) {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        Pointer list = api.MaaToolkitBrowserPageListCreate();
+        if (list == null) {
+            throw new IllegalStateException("Failed to create browser page list");
+        }
+        try {
+            if (!MaaStringBuffer.toBoolean(api.MaaToolkitBrowserPageFindAll(connection == null ? null : connection.toNative(), list))) {
+                throw new IllegalStateException("Failed to find browser pages");
+            }
+            long size = api.MaaToolkitBrowserPageListSize(list);
+            List<BrowserPage> pages = new ArrayList<>((int) Math.min(size, Integer.MAX_VALUE));
+            for (long i = 0; i < size; i++) {
+                Pointer page = api.MaaToolkitBrowserPageListAt(list, i);
+                pages.add(new BrowserPage(stringOrEmpty(api.MaaToolkitBrowserPageGetTargetId(page)),
+                    stringOrEmpty(api.MaaToolkitBrowserPageGetTitle(page)), stringOrEmpty(api.MaaToolkitBrowserPageGetUrl(page))));
+            }
+            return List.copyOf(pages);
+        } finally {
+            api.MaaToolkitBrowserPageListDestroy(list);
+        }
+    }
+
     public static List<DesktopWindow> findDesktopWindows() {
         Pointer list = MaaLibrary.toolkit().MaaToolkitDesktopWindowListCreate();
         if (list == null || list == Pointer.NULL) {

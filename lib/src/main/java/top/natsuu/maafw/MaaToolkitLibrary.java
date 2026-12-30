@@ -74,6 +74,22 @@ public interface MaaToolkitLibrary extends Library {
 
     String MaaToolkitDesktopWindowGetWindowName(Pointer window);
 
+    Pointer MaaToolkitBrowserPageListCreate();
+
+    void MaaToolkitBrowserPageListDestroy(Pointer list);
+
+    byte MaaToolkitBrowserPageFindAll(BrowserConnection.ByReference connection, Pointer list);
+
+    long MaaToolkitBrowserPageListSize(Pointer list);
+
+    Pointer MaaToolkitBrowserPageListAt(Pointer list, long index);
+
+    String MaaToolkitBrowserPageGetTargetId(Pointer page);
+
+    String MaaToolkitBrowserPageGetTitle(Pointer page);
+
+    String MaaToolkitBrowserPageGetUrl(Pointer page);
+
     Pointer MaaToolkitGamescopeInstanceListCreate();
 
     void MaaToolkitGamescopeInstanceListDestroy(Pointer handle);

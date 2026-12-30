@@ -94,6 +94,25 @@ class RuntimeSmokeTest {
     }
 
     @Test
+    void createsBrowserControllersFromNativeConnectionOptions() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        BrowserConnection launch = BrowserConnection.launch("http://127.0.0.1/", null, null, true, 640, 480);
+        try (BrowserController attach = new BrowserController("tab-id");
+                BrowserController endpoint = new BrowserController("tab-id", BrowserConnection.endpoint("http://127.0.0.1:9222"),
+                    MaaDef.BROWSER_INPUT_TOUCH);
+                BrowserController launched = new BrowserController(null, launch)) {
+            assertNotNull(attach.handle());
+            assertNotNull(endpoint.handle());
+            assertNotNull(launched.handle());
+            assertThrows(IllegalStateException.class, () -> Toolkit.findBrowserPages(launch));
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
     void agentClientGetsGeneratedAndExplicitIdentifiers() {
         Path libraryDir = libraryDir();
         Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");

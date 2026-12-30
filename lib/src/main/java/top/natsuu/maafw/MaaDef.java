@@ -77,6 +77,14 @@ public final class MaaDef {
     public static final long LINUX_INPUT_UINPUT = 1L << 1;
     public static final long LINUX_INPUT_LIBEI = 1L << 2;
 
+    public static final int BROWSER_CONNECTION_ATTACH = 0;
+    public static final int BROWSER_CONNECTION_LAUNCH = 1;
+    public static final int BROWSER_CONNECTION_ENDPOINT = 2;
+    public static final long BROWSER_INPUT_NONE = 0L;
+    public static final long BROWSER_INPUT_MOUSE = 1L;
+    public static final long BROWSER_INPUT_TOUCH = 1L << 1;
+    public static final long BROWSER_INPUT_DEFAULT = BROWSER_INPUT_MOUSE;
+
     public static final long GAMEPAD_XBOX360 = 0L;
     public static final long GAMEPAD_DUAL_SHOCK_4 = 1L;
 
