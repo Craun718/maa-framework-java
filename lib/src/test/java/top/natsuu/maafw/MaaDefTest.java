@@ -117,6 +117,7 @@ class MaaDefTest {
         assertEquals(0L, MaaDef.MACOS_INPUT_NONE);
         assertEquals(1L, MaaDef.MACOS_INPUT_GLOBAL_EVENT);
         assertEquals(1L << 1, MaaDef.MACOS_INPUT_POST_TO_PID);
+        assertEquals(1L << 2, MaaDef.MACOS_INPUT_GESTURE);
 
         assertEquals(0L, MaaDef.LINUX_SCREENCAP_NONE);
         assertEquals(1L, MaaDef.LINUX_SCREENCAP_WLR);

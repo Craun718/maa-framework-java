@@ -109,6 +109,75 @@ public final class Toolkit {
         }
     }
 
+    /** Finds online HarmonyOS devices by searching for locally installed HDC executables. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices() {
+        return findHarmonyOSDevices((String) null);
+    }
+
+    /** Finds online HarmonyOS devices using the specified HDC executable. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices(Path hdcPath) {
+        return findHarmonyOSDevices(hdcPath.toString());
+    }
+
+    /** Finds online HarmonyOS devices. A null or blank path enables HDC auto-discovery. */
+    public static List<HarmonyOSDevice> findHarmonyOSDevices(String hdcPath) {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        Pointer list = api.MaaToolkitHarmonyOSDeviceListCreate();
+        if (list == null) {
+            throw new IllegalStateException("Failed to create HarmonyOS device list");
+        }
+        try {
+            boolean autoDiscover = hdcPath == null || hdcPath.isBlank();
+            byte found = autoDiscover ? api.MaaToolkitHarmonyOSDeviceFind(list) : api.MaaToolkitHarmonyOSDeviceFindSpecified(hdcPath, list);
+            if (!MaaStringBuffer.toBoolean(found)) {
+                throw new IllegalStateException(
+                    autoDiscover ? "Failed to find HarmonyOS devices" : "Failed to find HarmonyOS devices with hdc: " + hdcPath);
+            }
+            long size = api.MaaToolkitHarmonyOSDeviceListSize(list);
+            List<HarmonyOSDevice> devices = new ArrayList<>((int) Math.min(size, Integer.MAX_VALUE));
+            for (long i = 0; i < size; i++) {
+                Pointer device = api.MaaToolkitHarmonyOSDeviceListAt(list, i);
+                devices.add(new HarmonyOSDevice(stringOrEmpty(api.MaaToolkitHarmonyOSDeviceGetName(device)),
+                    Path.of(api.MaaToolkitHarmonyOSDeviceGetHdcPath(device)),
+                    stringOrEmpty(api.MaaToolkitHarmonyOSDeviceGetHdcSerial(device)),
+                    api.MaaToolkitHarmonyOSDeviceGetScreencapMethods(device), api.MaaToolkitHarmonyOSDeviceGetInputMethods(device),
+                    MaaJson.parseObject(api.MaaToolkitHarmonyOSDeviceGetConfig(device))));
+            }
+            return List.copyOf(devices);
+        } finally {
+            api.MaaToolkitHarmonyOSDeviceListDestroy(list);
+        }
+    }
+
+    /** Finds HTTP(S) tabs in the default Chrome profile. Chrome may prompt for approval. */
+    public static List<BrowserPage> findBrowserPages() {
+        return findBrowserPages(null);
+    }
+
+    /** Finds HTTP(S) tabs using an Attach or Endpoint connection. */
+    public static List<BrowserPage> findBrowserPages(BrowserConnection connection) {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        Pointer list = api.MaaToolkitBrowserPageListCreate();
+        if (list == null) {
+            throw new IllegalStateException("Failed to create browser page list");
+        }
+        try {
+            if (!MaaStringBuffer.toBoolean(api.MaaToolkitBrowserPageFindAll(connection == null ? null : connection.toNative(), list))) {
+                throw new IllegalStateException("Failed to find browser pages");
+            }
+            long size = api.MaaToolkitBrowserPageListSize(list);
+            List<BrowserPage> pages = new ArrayList<>((int) Math.min(size, Integer.MAX_VALUE));
+            for (long i = 0; i < size; i++) {
+                Pointer page = api.MaaToolkitBrowserPageListAt(list, i);
+                pages.add(new BrowserPage(stringOrEmpty(api.MaaToolkitBrowserPageGetTargetId(page)),
+                    stringOrEmpty(api.MaaToolkitBrowserPageGetTitle(page)), stringOrEmpty(api.MaaToolkitBrowserPageGetUrl(page))));
+            }
+            return List.copyOf(pages);
+        } finally {
+            api.MaaToolkitBrowserPageListDestroy(list);
+        }
+    }
+
     public static List<DesktopWindow> findDesktopWindows() {
         Pointer list = MaaLibrary.toolkit().MaaToolkitDesktopWindowListCreate();
         if (list == null || list == Pointer.NULL) {
@@ -176,6 +245,28 @@ public final class Toolkit {
             throw new IllegalStateException("Failed to create portal helper");
         }
         return new PortalHelper(handle, true);
+    }
+
+    /**
+     * Opens the current user's Windows RDP child desktop and starts the bundled provider.
+     * Call from a worker thread. Close the returned session after closing its IPC controller.
+     *
+     * @throws IllegalStateException if the provider cannot start or the platform is unsupported
+     */
+    public static Win32ChildSession startWin32ChildSessionProvider() {
+        MaaToolkitLibrary api = MaaLibrary.toolkit();
+        try (MaaStringBuffer connection = new MaaStringBuffer()) {
+            Pointer handle = api.MaaToolkitWin32ChildSessionStartProvider(connection.handle());
+            if (handle == null) {
+                throw new IllegalStateException("Failed to start Windows child session provider");
+            }
+            try {
+                return new Win32ChildSession(api, handle, connection.getUtf8());
+            } catch (RuntimeException | Error e) {
+                api.MaaToolkitWin32ChildSessionDestroy(handle);
+                throw e;
+            }
+        }
     }
 
     private static String stringOrEmpty(String value) {

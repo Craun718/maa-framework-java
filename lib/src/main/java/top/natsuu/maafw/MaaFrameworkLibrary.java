@@ -181,9 +181,14 @@ public interface MaaFrameworkLibrary extends Library {
 
     Pointer MaaIOSControllerCreate(String udid, long screencapMethods, int connectionMethod, String configJson);
 
+    Pointer MaaHarmonyOSControllerCreate(String hdcPath, String hdcSerial, long screencapMethods, long inputMethods, String config,
+            String agentPath);
+
     Pointer MaaWin32ControllerCreate(Pointer windowHandle, long screencapMethod, long mouseMethod, long keyboardMethod);
 
     Pointer MaaMacOSControllerCreate(int windowId, long screencapMethod, long inputMethod);
+
+    Pointer MaaBrowserControllerCreate(String targetId, BrowserConnection.ByReference connection, long inputMethod);
 
     Pointer MaaAndroidNativeControllerCreate(String configJson);
 
@@ -209,6 +214,8 @@ public interface MaaFrameworkLibrary extends Library {
     Pointer MaaLinuxControllerCreate(String configJson);
 
     Pointer MaaGamepadControllerCreate(Pointer windowHandle, long gamepadType, long screencapMethod);
+
+    Pointer MaaIpcControllerCreate(String connection);
 
     void MaaControllerDestroy(Pointer controller);
 

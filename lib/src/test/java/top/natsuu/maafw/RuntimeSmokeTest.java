@@ -25,6 +25,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 
 import top.natsuu.maafw.pipeline.JAction;
 import top.natsuu.maafw.pipeline.JActionType;
@@ -91,6 +95,88 @@ class RuntimeSmokeTest {
     private static void assertAbsoluteLibraryPath(Path library, Path directory) {
         assertTrue(library.isAbsolute());
         assertEquals(directory, library.getParent().normalize());
+    }
+
+    @Test
+    void createsBrowserControllersFromNativeConnectionOptions() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        BrowserConnection launch = BrowserConnection.launch("http://127.0.0.1/", null, null, true, 640, 480);
+        try (BrowserController attach = new BrowserController("tab-id");
+                BrowserController endpoint = new BrowserController("tab-id", BrowserConnection.endpoint("http://127.0.0.1:9222"),
+                    MaaDef.BROWSER_INPUT_TOUCH);
+                BrowserController launched = new BrowserController(null, launch)) {
+            assertNotNull(attach.handle());
+            assertNotNull(endpoint.handle());
+            assertNotNull(launched.handle());
+            assertThrows(IllegalStateException.class, () -> Toolkit.findBrowserPages(launch));
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.MAC })
+    void discoversHarmonyOSDevicesAndCreatesController(@TempDir
+    Path tempDir) throws IOException {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        Path hdc = tempDir.resolve("hdc");
+        Files.writeString(hdc, """
+                #!/bin/sh
+                case "$*" in
+                    'list targets') echo 'test-serial' ;;
+                    '-t test-serial shell param get const.product.model') echo 'Test Device' ;;
+                    *) exit 1 ;;
+                esac
+                """);
+        assertTrue(hdc.toFile().setExecutable(true));
+
+        MaaLibrary.open(libraryDir);
+        try {
+            List<HarmonyOSDevice> devices = Toolkit.findHarmonyOSDevices(hdc);
+            assertEquals(1, devices.size());
+            HarmonyOSDevice device = devices.getFirst();
+            assertEquals("Test Device (test-serial)", device.name());
+            assertTrue(Files.isSameFile(hdc, device.hdcPath()));
+            assertEquals("test-serial", device.hdcSerial());
+            assertEquals(MaaDef.HARMONYOS_SCREENCAP_DEFAULT, device.screencapMethods());
+            assertEquals(MaaDef.HARMONYOS_INPUT_DEFAULT, device.inputMethods());
+            assertEquals(Map.of(), device.config());
+            try (HarmonyOSController controller = new HarmonyOSController(device)) {
+                assertNotNull(controller.handle());
+            }
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
+    void createsIpcControllerFromProviderConnectionJson() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        String connection = MaaJson.write(Map.of("endpoint", "tcp://127.0.0.1:12345", "token", "test-token"));
+        try (IpcController controller = new IpcController(connection)) {
+            assertNotNull(controller.handle());
+            assertThrows(IllegalStateException.class, () -> new IpcController("{}"));
+        } finally {
+            MaaLibrary.close();
+        }
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsUnsupportedWin32ChildSession() {
+        Path libraryDir = libraryDir();
+        Assumptions.assumeTrue(libraryDir != null, "Set MAA_FRAMEWORK_LIB_DIR or maafw.libDir to run release library smoke tests");
+        MaaLibrary.open(libraryDir);
+        try {
+            assertThrows(IllegalStateException.class, Toolkit::startWin32ChildSessionProvider);
+        } finally {
+            MaaLibrary.close();
+        }
     }
 
     @Test

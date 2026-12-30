@@ -58,6 +58,30 @@ public interface MaaToolkitLibrary extends Library {
 
     String MaaToolkitIOSDeviceListGetWarnings(Pointer list);
 
+    Pointer MaaToolkitHarmonyOSDeviceListCreate();
+
+    void MaaToolkitHarmonyOSDeviceListDestroy(Pointer list);
+
+    byte MaaToolkitHarmonyOSDeviceFind(Pointer list);
+
+    byte MaaToolkitHarmonyOSDeviceFindSpecified(String hdcPath, Pointer list);
+
+    long MaaToolkitHarmonyOSDeviceListSize(Pointer list);
+
+    Pointer MaaToolkitHarmonyOSDeviceListAt(Pointer list, long index);
+
+    String MaaToolkitHarmonyOSDeviceGetName(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetHdcPath(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetHdcSerial(Pointer device);
+
+    long MaaToolkitHarmonyOSDeviceGetScreencapMethods(Pointer device);
+
+    long MaaToolkitHarmonyOSDeviceGetInputMethods(Pointer device);
+
+    String MaaToolkitHarmonyOSDeviceGetConfig(Pointer device);
+
     Pointer MaaToolkitDesktopWindowListCreate();
 
     void MaaToolkitDesktopWindowListDestroy(Pointer handle);
@@ -73,6 +97,22 @@ public interface MaaToolkitLibrary extends Library {
     String MaaToolkitDesktopWindowGetClassName(Pointer window);
 
     String MaaToolkitDesktopWindowGetWindowName(Pointer window);
+
+    Pointer MaaToolkitBrowserPageListCreate();
+
+    void MaaToolkitBrowserPageListDestroy(Pointer list);
+
+    byte MaaToolkitBrowserPageFindAll(BrowserConnection.ByReference connection, Pointer list);
+
+    long MaaToolkitBrowserPageListSize(Pointer list);
+
+    Pointer MaaToolkitBrowserPageListAt(Pointer list, long index);
+
+    String MaaToolkitBrowserPageGetTargetId(Pointer page);
+
+    String MaaToolkitBrowserPageGetTitle(Pointer page);
+
+    String MaaToolkitBrowserPageGetUrl(Pointer page);
 
     Pointer MaaToolkitGamescopeInstanceListCreate();
 
@@ -113,6 +153,10 @@ public interface MaaToolkitLibrary extends Library {
     String MaaToolkitPortalHelperGetRestoreToken(Pointer helper);
 
     void MaaToolkitPortalHelperSetRestoreToken(Pointer helper, String token);
+
+    Pointer MaaToolkitWin32ChildSessionStartProvider(Pointer connection);
+
+    void MaaToolkitWin32ChildSessionDestroy(Pointer session);
 
     interface IOSDeviceCancelCallback extends Callback {
 

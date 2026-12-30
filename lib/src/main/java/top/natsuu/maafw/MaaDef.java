@@ -37,6 +37,16 @@ public final class MaaDef {
     public static final int IOS_CONNECTION_USB = 1;
     public static final int IOS_CONNECTION_WIFI = 2;
 
+    public static final long HARMONYOS_SCREENCAP_NONE = 0L;
+    public static final long HARMONYOS_SCREENCAP_SNAPSHOT_DISPLAY_AND_RECV = 1L;
+    public static final long HARMONYOS_SCREENCAP_SCREEN_CAP = 1L << 1;
+    public static final long HARMONYOS_SCREENCAP_ALL = HARMONYOS_SCREENCAP_SNAPSHOT_DISPLAY_AND_RECV | HARMONYOS_SCREENCAP_SCREEN_CAP;
+    public static final long HARMONYOS_SCREENCAP_DEFAULT = HARMONYOS_SCREENCAP_ALL;
+    public static final long HARMONYOS_INPUT_NONE = 0L;
+    public static final long HARMONYOS_INPUT_HDC_SHELL = 1L;
+    public static final long HARMONYOS_INPUT_ALL = HARMONYOS_INPUT_HDC_SHELL;
+    public static final long HARMONYOS_INPUT_DEFAULT = HARMONYOS_INPUT_HDC_SHELL;
+
     public static final long WIN32_SCREENCAP_NONE = 0L;
     public static final long WIN32_SCREENCAP_GDI = 1L;
     public static final long WIN32_SCREENCAP_FRAME_POOL = 1L << 1;
@@ -66,6 +76,8 @@ public final class MaaDef {
     public static final long MACOS_INPUT_NONE = 0L;
     public static final long MACOS_INPUT_GLOBAL_EVENT = 1L;
     public static final long MACOS_INPUT_POST_TO_PID = 1L << 1;
+    /** Experimental gesture input for native iOS apps on macOS, using contact 0. */
+    public static final long MACOS_INPUT_GESTURE = 1L << 2;
 
     public static final long LINUX_SCREENCAP_NONE = 0L;
     public static final long LINUX_SCREENCAP_WLR = 1L;
@@ -76,6 +88,14 @@ public final class MaaDef {
     public static final long LINUX_INPUT_WLR = 1L;
     public static final long LINUX_INPUT_UINPUT = 1L << 1;
     public static final long LINUX_INPUT_LIBEI = 1L << 2;
+
+    public static final int BROWSER_CONNECTION_ATTACH = 0;
+    public static final int BROWSER_CONNECTION_LAUNCH = 1;
+    public static final int BROWSER_CONNECTION_ENDPOINT = 2;
+    public static final long BROWSER_INPUT_NONE = 0L;
+    public static final long BROWSER_INPUT_MOUSE = 1L;
+    public static final long BROWSER_INPUT_TOUCH = 1L << 1;
+    public static final long BROWSER_INPUT_DEFAULT = BROWSER_INPUT_MOUSE;
 
     public static final long GAMEPAD_XBOX360 = 0L;
     public static final long GAMEPAD_DUAL_SHOCK_4 = 1L;
