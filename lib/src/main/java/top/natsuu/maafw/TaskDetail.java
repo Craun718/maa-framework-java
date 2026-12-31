@@ -41,17 +41,17 @@ public final class TaskDetail {
 
     public synchronized List<NodeDetail> nodes() {
         if (nodes == null) {
-            nodes = new ArrayList<>(nodeIdList.size());
+            List<NodeDetail> loaded = new ArrayList<>(nodeIdList.size());
             if (nodeDetailFunc != null) {
                 for (long nodeId : nodeIdList) {
                     NodeDetail detail = nodeDetailFunc.apply(nodeId);
                     if (detail == null) {
                         throw new IllegalStateException("Failed to get node detail: " + nodeId);
                     }
-                    nodes.add(detail);
+                    loaded.add(detail);
                 }
             }
-            nodes = List.copyOf(nodes);
+            nodes = List.copyOf(loaded);
         }
         return nodes;
     }
